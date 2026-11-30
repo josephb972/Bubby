@@ -154,6 +154,34 @@ export function petSprite(stage, o = {}) {
   return c;
 }
 export const HEADTOP = { seed: 23, baby: 17, child: 9, adult: 5, senior: 5 };
+
+/* ---- Minigames: every Bubby is drawn the same height so the games play the same at any age ---- */
+export const GAME_H = 24;
+const bbCache = new Map(), gameCache = new Map();
+function bounds(stage, o) {
+  const key = stage + '|' + o.variant + '|' + o.chubby;
+  let b = bbCache.get(key);
+  if (b) return b;
+  const ref = petSprite(stage, { variant: o.variant, chubby: o.chubby }), d = ref.getContext('2d').getImageData(0, 0, 48, 48).data;
+  let x0 = 48, x1 = -1, y0 = 48, y1 = -1;
+  for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) if (d[(y * 48 + x) * 4 + 3] > 0) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  b = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  bbCache.set(key, b);
+  return b;
+}
+// Returns { img, w, h }: the sprite cropped to its pixels and scaled to GAME_H tall. Feet sit on the bottom edge.
+export function gameSprite(stage, o = {}) {
+  const key = stage + '|' + [o.mood, o.mouth, o.variant, o.chubby, o.sick, o.blink, o.look].join(',');
+  let g = gameCache.get(key);
+  if (g) return g;
+  const b = bounds(stage, o), w = Math.max(1, Math.round(b.w * GAME_H / b.h)), c = mk(w, GAME_H), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(petSprite(stage, o), b.x, b.y, b.w, b.h, 0, 0, w, GAME_H);
+  if (gameCache.size > 300) gameCache.clear();
+  g = { img: c, w, h: GAME_H };
+  gameCache.set(key, g);
+  return g;
+}
 // Where each stage's face sits inside its 48×48 sprite (used to crop the toolbar icon).
 export const FACE = { seed: [24, 36], baby: [24, 37], child: [24, 38], adult: [24, 23], senior: [24, 23] };
 
@@ -209,6 +237,15 @@ export function art() {
     attn: sprite(16, 16, x => {
       E(x, 8, 7, 6.6, 5.4, '#ffffff'); P(x, [4, 11, 5, 11, 4, 12, 3, 13], '#ffffff');
       R(x, 7, 3, 2, 5, '#e8524a'); R(x, 7, 9, 2, 2, '#e8524a');
+    }),
+    rope: sprite(16, 16, x => {
+      for (let i = 0; i <= 20; i++) { const t = i / 20; R(x, Math.round(3 + 10 * t), Math.round(12 - 10 * 4 * t * (1 - t)), 1, 1, '#a8693a'); }
+      R(x, 1, 11, 3, 4, '#ffc93c'); R(x, 12, 11, 3, 4, '#ffc93c'); P(x, [1, 11, 12, 11], '#fff3b0');
+      E(x, 8, 14.2, 5, 1.2, '#6fb35e');
+    }),
+    copy: sprite(16, 16, x => {
+      E(x, 3.6, 11.5, 2.8, 2.8, '#f06a5f'); E(x, 8, 5.6, 2.8, 2.8, '#ffc93c'); E(x, 12.4, 11.5, 2.8, 2.8, '#5aa8ff');
+      P(x, [2, 10, 7, 4, 11, 10], '#ffffff');
     }),
     catch: sprite(16, 16, x => {
       E(x, 4, 4, 1.8, 2.6, '#a8693a'); E(x, 11, 2.8, 1.8, 2.4, '#ffc93c'); E(x, 8.5, 8.5, 1.8, 2.6, '#a8693a');

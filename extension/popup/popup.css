@@ -103,6 +103,14 @@ kbd { font: 600 10px/1 var(--font-pixel); border: 1.5px solid currentColor; bord
 .opt kbd { position: absolute; top: 5px; right: 5px; }
 .opt:hover { background: #fff8e6; }
 .opt:active { border-bottom-width: 2px; transform: translateY(2px); }
+.opts.four { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 6px; }
+.opts.four .opt { min-width: 0; overflow: hidden; }
+.opts.four .opt b, .opts.four .opt small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.opts.four .opt { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "i b" "i s"; align-content: center; justify-items: start; column-gap: 6px; row-gap: 0; padding: 3px 6px; text-align: left; }
+.opts.four .opt canvas { grid-area: i; width: 24px; height: 24px; }
+.opts.four .opt b { grid-area: b; align-self: end; font-size: 12.5px; white-space: nowrap; }
+.opts.four .opt small { grid-area: s; align-self: start; text-align: left; font-size: 9.5px; white-space: nowrap; }
+.opts.four .opt kbd { display: none; }
 .back {
   align-self: flex-end; font: 600 13px/1 var(--font-pixel); padding: 6px 12px;
   background: #fff; border: 2px solid var(--ink); border-bottom-width: 3px; border-radius: 7px;
@@ -121,6 +129,8 @@ kbd { font: 600 10px/1 var(--font-pixel); border: 1.5px solid currentColor; bord
 .g-btn svg { width: 22px; height: 22px; fill: var(--ink); }
 .g-btn:disabled { opacity: .45; }
 #ovGame.catch .g-btn { opacity: .8; }
+/* Jump rope and Copy me are played by tapping the garden, so they have no buttons */
+#ovGame[data-kind="rope"] .g-bot, #ovGame[data-kind="copy"] .g-bot { display: none; }
 
 .away ul { margin: 0; padding: 0 0 0 16px; flex: 1; overflow: auto; font-size: 13px; line-height: 1.35; }
 .away li::marker { content: "• "; color: var(--urgent); }
@@ -267,6 +277,12 @@ fieldset:disabled { opacity: .55; }
 .app.toy .opt b { font-size: 3.2cqw; font-weight: 400; }
 .app.toy .opt small { font-size: 2.5cqw; color: #6b5d78; text-align: center; }
 .app.toy .opt kbd { display: none; }
+.app.toy .opts.four { gap: 1.4cqw; }
+.app.toy .opts.four .opt { column-gap: 1cqw; padding: .6cqw .8cqw; }
+.app.toy .opts.four .opt canvas { width: 4.8cqw; height: 4.8cqw; }
+.app.toy .opts.four .opt b { font-size: 2.3cqw; white-space: nowrap; }
+.app.toy .opts.four .opt small { font-size: 1.9cqw; line-height: 1.1; white-space: nowrap; }
+.app.toy .ov.card:has(.opts.four) { gap: 1cqw; padding: 1.2cqw 2cqw; }
 .app.toy .ov.game { padding: 0; }
 .app.toy .g-top { background: rgba(255, 251, 238, .94); padding: 1.2cqw 2cqw; gap: 2cqw; border-bottom: .45cqw solid var(--ink); font-size: 3.1cqw; }
 .app.toy .g-top span { background: none; border: 0; padding: 0; }

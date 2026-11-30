@@ -22,6 +22,8 @@ Tick items as they are done (`[x]`). Owner: **Claude** = can be done in a coding
 - [ ] **High-resolution screens (You).** Checked: at 2× the toy pod artwork looks soft. `toy.webp` is 646×828 but
       shown at 468×600, so 2× screens need at least **936×1200** (1404×1800 also covers 3×). There's no larger copy
       in the repo. Send the original, or a re-export at that size, to swap in.
+- [x] **Two more minigames and petting.** Jump rope, Copy me; Bubby drawn at one fixed size in every game; tap Bubby to
+      pet it (reactions by personality). Cosmetic only, no change to saved-state format (new stats default in `migrate()`).
 - [x] `node tools/sim-check.mjs` and the end-to-end checks (`node tools/check-extension.mjs`) pass after the fixes.
 
 ## 2. Testing (You)

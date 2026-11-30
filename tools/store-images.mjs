@@ -51,8 +51,8 @@ const img = {
   status: await capture({ ...bud, hunger: 1, happy: 3, call: { reason: 'hungry', t: 0, counted: false } }, { then: p => p.keyboard.press('s') }),
   game: await capture(bud, { then: async p => {
     await p.keyboard.press('p'); await p.waitForTimeout(200); await p.keyboard.press('2');
-    await p.keyboard.down('ArrowRight'); await p.waitForTimeout(900); await p.keyboard.up('ArrowRight');
-    await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(1400); await p.keyboard.up('ArrowLeft');
+    await p.keyboard.down('ArrowRight'); await p.waitForTimeout(500); await p.keyboard.up('ArrowRight');
+    await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(350); await p.keyboard.up('ArrowLeft');
     await p.waitForTimeout(1200);
   } }),
   compact: await capture({ stage: 'baby', weight: 6, age: 5 * 3600, stageT: 3600, hunger: 3, happy: 2 }, { look: 'compact', size: [360, 600] }),

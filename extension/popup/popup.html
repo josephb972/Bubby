@@ -72,9 +72,11 @@
 
         <div class="ov card" id="ovPlay" hidden>
           <p class="ov-title">Play a game</p>
-          <div class="opts">
-            <button class="opt" data-game="guess"><canvas width="16" height="16" data-icon="play"></canvas><b>Which way?</b><small>Guess where it looks</small><kbd>1</kbd></button>
-            <button class="opt" data-game="catch"><canvas width="16" height="16" data-icon="catch"></canvas><b>Seed catch</b><small id="bestCatch">20s · gold = 3</small><kbd>2</kbd></button>
+          <div class="opts four">
+            <button class="opt" data-game="guess"><canvas width="16" height="16" data-icon="play"></canvas><b>Which way?</b><small>Guess the look</small><kbd>1</kbd></button>
+            <button class="opt" data-game="catch"><canvas width="16" height="16" data-icon="catch"></canvas><b>Seed catch</b><small id="bestCatch">Gold = 3 pts</small><kbd>2</kbd></button>
+            <button class="opt" data-game="rope"><canvas width="16" height="16" data-icon="rope"></canvas><b>Jump rope</b><small id="bestRope">Tap to jump</small><kbd>3</kbd></button>
+            <button class="opt" data-game="copy"><canvas width="16" height="16" data-icon="copy"></canvas><b>Copy me</b><small>Repeat hops</small><kbd>4</kbd></button>
           </div>
           <button class="back" data-close>Back</button>
         </div>

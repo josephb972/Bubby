@@ -112,13 +112,17 @@ cause a toothache), and clean poop quickly or Bubby gets sick.
 
 1. **Watch it sprout (1 min).** Open the popup. The seed wobbles, cracks, and becomes Bubby the Bulb.
 2. **Care for it.** Press **FEED → Meal**, then **PLAY → Seed catch**: drag on the garden or hold the arrow keys.
-   Gold seeds are worth 3 and pebbles cost 2.
-3. **Skip ahead.** The time-skip buttons are test tools, hidden so players can't cheat. Open the service worker
-   console (step 5 shows how), type `bubby.dev(true)`, then reopen ⚙ Settings and press **+4 hours**. You'll get a
+   The other games: **Jump rope** (tap the garden or press Space to jump as the rope sweeps the ground) and
+   **Copy me** (watch Bubby hop between three pads, then tap the pads or use ← ↑ →). In every game Bubby is drawn at the
+   same small size, whatever its age. Gold seeds are worth 3 and pebbles cost 2.
+3. **Pet it.** Tap Bubby on the screen. It reacts to its personality: Radiant Blossom shows off, Daisy blushes, Thistle is
+   grumpy until you keep going. Petting is just for fun; it doesn't change hearts.
+4. **Skip ahead.** The time-skip buttons are test tools, hidden so players can't cheat. Open the service worker
+   console (step 6 shows how), type `bubby.dev(true)`, then reopen ⚙ Settings and press **+4 hours**. You'll get a
    "While you were away" card, and Bubby will probably be hungry or have pooped. Tap the **!** tile, press the button
    it shows, and watch the toolbar badge clear. `bubby.dev(false)` hides the buttons again.
-4. **Check notifications.** ⚙ Settings → **Test notification**. If nothing appears, see Troubleshooting below.
-5. **Try a real background notification.** Close the popup, then:
+5. **Check notifications.** ⚙ Settings → **Test notification**. If nothing appears, see Troubleshooting below.
+6. **Try a real background notification.** Close the popup, then:
    1. Go to `chrome://extensions` and click the **service worker** link on the Bubby card (next to "Inspect views"). A console opens.
    2. Type `bubby.skip(6)` and press Enter.
 
@@ -126,7 +130,7 @@ cause a toothache), and clean poop quickly or Bubby gets sick.
    *"Bubby is hungry"* with a **Feed a meal** button. Click the button, and the badge clears without opening Bubby.
    If Bubby happens to be in its bedtime for that window, it stays quiet. Change the bedtime in settings, or use
    `bubby.skip(2)`.
-6. **See a whole life.** ⚙ Settings → **Quick**. Bubby goes through every stage in about 20 minutes of open-popup time.
+7. **See a whole life.** ⚙ Settings → **Quick**. Bubby goes through every stage in about 20 minutes of open-popup time.
    Switch back to Chill when you're done.
 
 Other console helpers: `bubby.tick()` runs a background check now, `bubby.act('clean')` does what a notification button

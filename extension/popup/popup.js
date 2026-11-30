@@ -1,8 +1,8 @@
 // Bubby popup: runs the game live while open, then hands back to the background worker.
 import * as Rules from '../core/rules.js';
 import { loadState, saveState, updateAction } from '../core/store.js';
-import { art, SW, GROUND } from '../art/sprites.js';
-import { drawScene, catchY } from './scene.js';
+import { art, SW, SH, GROUND, HEADTOP } from '../art/sprites.js';
+import { drawScene, catchY, gameHalfWidth, PADS } from './scene.js';
 
 const { clamp, rand } = Rules;
 const $ = (s, r = document) => r.querySelector(s);
@@ -13,7 +13,7 @@ let A = null;          // current animation { type, t, dur, ... }
 let G = null;          // minigame state
 let OV = null;         // open overlay
 let shownSeq = 0;      // last event shown as a toast
-const PET = { x: 40, tx: 40, dir: 1, wait: 1, moving: false };
+const PET = { x: 40, tx: 40, dir: 1, wait: 1, moving: false, fx: [], pets: 0, lastPet: 0 };
 const IS_WIN = new URLSearchParams(location.search).has('win');
 if (IS_WIN) document.body.classList.add('win');
 
@@ -99,14 +99,18 @@ function runAction(a) {
   if (a === 'resume' || a === 'pause') return togglePause();
   if (S.ended || G) return;
   if (a === 'status' || a === 'attn') { beep(880, .03); if (OV === 'status') closeOverlays(); else showOv('status'); return; }
-  if (A && A.type !== 'sparkle' && A.type !== 'happy') return;
+  if (A && A.type !== 'sparkle' && A.type !== 'happy' && A.type !== 'pet') return;
+  if (A && A.type === 'pet') A = null;
   closeOverlays();
   beep(880, .03);
   if (a === 'feed' || a === 'play') {
     const no = Rules.canCare(S);
     if (no) return toast(no);
     if (a === 'play' && S.sick) { A = { ...ANIM.no, t: 0 }; return toast('Bubby feels too sick to play'); }
-    if (a === 'play') $('#bestCatch').textContent = S.stats.bestCatch ? `Best: ${S.stats.bestCatch} pts` : '20s · gold = 3';
+    if (a === 'play') {
+      $('#bestCatch').textContent = S.stats.bestCatch ? `Best: ${S.stats.bestCatch}` : 'Gold = 3 pts';
+      $('#bestRope').textContent = S.stats.bestRope ? `Best: ${S.stats.bestRope}` : 'Tap to jump';
+    }
     return showOv(a);
   }
   const poopsBefore = S.poops.length, wasSick = S.sick;
@@ -134,9 +138,9 @@ function togglePause() {
 
 function replant() {
   const gen = S.ended ? S.ended.gen + 1 : S.gen + 1;
-  const keep = { stats: { bestCatch: S.stats.bestCatch || 0 } };
+  const keep = { bestCatch: S.stats.bestCatch || 0, bestRope: S.stats.bestRope || 0, pets: S.stats.pets || 0 };
   S = Rules.fresh(gen, S.cfg, Date.now());
-  S.stats.bestCatch = keep.stats.bestCatch;
+  Object.assign(S.stats, keep);
   A = null; G = null; shownSeq = S.evSeq;
   $('#ovEnd').hidden = true; closeOverlays();
   toast('A new seed is planted');
@@ -150,13 +154,18 @@ function startGame(kind) {
   if (no) return toast(no);
   if (A || G) return;
   if (kind === 'catch') G = { type: 'catch', phase: 'play', t: 0, left: 20, score: 0, items: [], spawn: .6, px: 50, dir: 1, moving: false, hold: 0, target: null, stun: 0, joy: 0, sec: -1 };
+  else if (kind === 'rope') { G = { type: 'rope', phase: 'ready', t: 0, left: 20, score: 0, a: 0, h: 0, vy: 0, air: false, stun: 0, joy: 0, sec: -1 }; toast('Tap, or press Space, to jump'); }
+  else if (kind === 'copy') { G = { type: 'copy', phase: 'gap', t: 0, wait: 1.1, round: 1, lives: 2, score: 0, seq: [], idx: 0, step: 0, px: PADS[1], hop: null, lift: 0, lit: -1, litT: 0, mood: 'normal', moodT: 0 }; newSeq(); toast('Watch Bubby, then copy the hops'); }
   else G = { type: 'guess', round: 1, score: 0, phase: 'guess', look: 0, t: 0, last: false };
-  showOv('game'); $('#ovGame').classList.toggle('catch', G.type === 'catch'); renderGame();
+  showOv('game');
+  const ov = $('#ovGame'); ov.classList.toggle('catch', G.type === 'catch'); ov.dataset.kind = G.type;
+  scene.style.cursor = G.type === 'rope' || G.type === 'copy' ? 'pointer' : '';
+  renderGame();
 }
 function endGame(gain, msg) {
   Rules.finishGame(S, gain);
   if (gain) A = { type: 'happy', t: 0, dur: 1 };
-  G = null; closeOverlays();
+  G = null; closeOverlays(); scene.style.cursor = '';
   toast(msg); persist(); renderUI();
 }
 function guess(d) {
@@ -176,6 +185,19 @@ function renderGame() {
     $('#gRound').textContent = `${G.score} pts`;
     $('#gScore').hidden = true;
     $('#gLeft').disabled = $('#gRight').disabled = G.phase !== 'play';
+    return;
+  }
+  if (G.type === 'rope') {
+    $('#gPrompt').textContent = G.phase === 'ready' ? 'Get ready…' : G.phase === 'play' ? `Jump! · ${Math.ceil(G.left)}s`
+      : G.score >= 16 ? 'Super jumper!' : G.score >= 9 ? 'Nice hops!' : 'Aim for 9 next time';
+    $('#gRound').textContent = `${G.score} jump${G.score === 1 ? '' : 's'}`;
+    return;
+  }
+  if (G.type === 'copy') {
+    $('#gPrompt').textContent = G.phase === 'show' ? 'Watch Bubby…' : G.phase === 'input' ? 'Your turn!'
+      : G.phase === 'done' ? (G.score >= 5 ? 'Perfect memory!' : G.score >= 3 ? 'Well remembered!' : 'Good try!')
+      : G.retry ? 'Oops! Watch again' : G.score ? 'Well done!' : 'Get ready…';
+    $('#gRound').textContent = `Round ${Math.min(G.round, 5)}/5`;
     return;
   }
   $('#gScore').hidden = false;
@@ -199,10 +221,11 @@ function updateCatch(rdt) {
   }
   g.left -= rdt; g.joy = Math.max(0, g.joy - rdt); g.stun = Math.max(0, g.stun - rdt);
   g.moving = false;
+  const hw = gameHalfWidth(S);
   if (g.stun <= 0) {
     let dir = g.hold;
     if (!dir && g.target != null) { const d = g.target - g.px; dir = Math.abs(d) < 1.5 ? 0 : Math.sign(d); }
-    if (dir) { g.px = clamp(g.px + dir * 58 * rdt, 13, 87); g.dir = dir; g.moving = true; }
+    if (dir) { g.px = clamp(g.px + dir * 58 * rdt, hw + 1, 99 - hw); g.dir = dir; g.moving = true; }
   }
   const elapsed = 20 - g.left;
   g.spawn -= rdt;
@@ -215,7 +238,7 @@ function updateCatch(rdt) {
   for (const it of g.items) {
     if (it.fx) { it.fx += rdt; continue; }
     it.y += it.vy * rdt;
-    if (it.y >= cy - 3 && it.y <= cy + 8 && Math.abs(it.x - g.px) <= 9) {
+    if (it.y >= cy - 3 && it.y <= cy + 8 && Math.abs(it.x - g.px) <= hw - 1) {
       it.fx = .001; it.hit = true;
       if (it.kind === 'pebble') { g.score = Math.max(0, g.score - 2); g.stun = .8; beep(160, .16); }
       else { g.score += it.kind === 'gold' ? 3 : 1; g.joy = .35; beep(it.kind === 'gold' ? 1318 : 988, .05); }
@@ -226,10 +249,100 @@ function updateCatch(rdt) {
   const sec = Math.ceil(g.left);
   if (sec !== g.sec || g.lastScore !== g.score) { g.sec = sec; g.lastScore = g.score; renderGame(); }
 }
+/* Jump rope: the rope swings round, jump (tap / Space / ↑) so your feet clear it as it sweeps the ground. */
+function jump() {
+  const g = G;
+  if (!g || g.type !== 'rope' || g.phase !== 'play' || g.air || g.stun > 0) return;
+  g.air = true; g.vy = 70; beep(660, .04);
+}
+function updateRope(rdt) {
+  const g = G;
+  if (g.phase === 'done') {
+    if (g.t > 1.8) {
+      const gain = g.score >= 16 ? 2 : g.score >= 9 ? 1 : 0;
+      const best = g.score > (S.stats.bestRope || 0);
+      if (best) S.stats.bestRope = g.score;
+      endGame(gain, (best ? 'New best! ' : '') + (gain ? `+${gain} happy, -1g` : 'Good exercise anyway. -1g'));
+    }
+    return;
+  }
+  g.joy = Math.max(0, g.joy - rdt); g.stun = Math.max(0, g.stun - rdt);
+  if (g.air) { g.vy -= 272 * rdt; g.h += g.vy * rdt; if (g.h <= 0) { g.h = 0; g.vy = 0; g.air = false; } }
+  if (g.phase === 'ready') { if (g.t > .9) { g.phase = 'play'; g.t = 0; renderGame(); } return; }
+  g.left -= rdt;
+  if (g.stun <= 0) {
+    const period = Math.max(.7, 1.2 - (20 - g.left) * .025);
+    const prev = g.a;
+    g.a += rdt / period * Math.PI * 2;
+    if (prev < Math.PI && g.a >= Math.PI) {          // the rope sweeps under Bubby's feet
+      if (g.h >= 5) { g.score++; g.joy = .3; beep(988, .05); }
+      else { g.score = Math.max(0, g.score - 1); g.stun = .7; g.a = Math.PI; g.h = 0; g.air = false; beep(160, .16); }
+    }
+    if (g.a >= Math.PI * 2) g.a -= Math.PI * 2;
+  }
+  if (g.left <= 0) { g.phase = 'done'; g.t = 0; g.a = 0; g.stun = 0; beep(784, .1); later(120, () => beep(1046, .16)); renderGame(); return; }
+  const sec = Math.ceil(g.left);
+  if (sec !== g.sec || g.lastScore !== g.score) { g.sec = sec; g.lastScore = g.score; renderGame(); }
+}
+
+/* Copy me: Bubby hops between three pads; repeat the hops in the same order. */
+const PAD_NOTE = [523, 659, 784];
+function newSeq() {
+  const g = G, n = g.round + 1;
+  g.seq = Array.from({ length: n }, () => (Math.random() * 3) | 0);
+  g.idx = 0; g.step = 0;
+}
+function hopTo(p) {
+  const g = G;
+  g.hop = { from: g.px, to: PADS[p], k: 0 }; g.lit = p; g.litT = .42;
+  beep(PAD_NOTE[p], .12);
+}
+function copyPress(p) {
+  const g = G;
+  if (!g || g.type !== 'copy' || g.phase !== 'input') return;
+  hopTo(p);
+  if (p === g.seq[g.idx]) {
+    g.idx++;
+    if (g.idx >= g.seq.length) {
+      g.score++; g.mood = 'happy'; g.moodT = 1;
+      later(380, () => { beepUp(); });
+      if (g.round >= 5) { g.phase = 'done'; g.t = 0; g.wait = 1.4; }
+      else { g.round++; g.phase = 'gap'; g.retry = false; g.wait = 1.3; newSeq(); }
+      renderGame();
+    }
+  } else {
+    g.lives--; g.mood = 'sad'; g.moodT = 1.1; beep(150, .25);
+    if (g.lives <= 0) { g.phase = 'done'; g.t = 0; g.wait = 1.4; }
+    else { g.phase = 'gap'; g.retry = true; g.wait = 1.4; g.idx = 0; g.step = 0; }
+    renderGame();
+  }
+}
+function updateCopy(rdt) {
+  const g = G;
+  g.litT = Math.max(0, g.litT - rdt); if (g.litT <= 0) g.lit = -1;
+  g.moodT = Math.max(0, g.moodT - rdt); if (g.moodT <= 0) g.mood = g.phase === 'done' ? (g.score >= 3 ? 'happy' : 'sad') : 'normal';
+  if (g.hop) {
+    g.hop.k = Math.min(1, g.hop.k + rdt / .24);
+    g.px = g.hop.from + (g.hop.to - g.hop.from) * g.hop.k; g.lift = Math.sin(g.hop.k * Math.PI) * 6;
+    if (g.hop.k >= 1) { g.px = g.hop.to; g.lift = 0; g.hop = null; }
+  }
+  g.wait -= rdt;
+  if (g.phase === 'gap' && g.wait <= 0) { g.phase = 'show'; g.wait = .5; renderGame(); }
+  else if (g.phase === 'show' && g.wait <= 0) {
+    if (g.step < g.seq.length) { hopTo(g.seq[g.step++]); g.wait = Math.max(.45, .7 - g.round * .04); }
+    else { g.phase = 'input'; g.idx = 0; renderGame(); }
+  } else if (g.phase === 'done' && g.wait <= 0) {
+    const gain = g.score >= 5 ? 2 : g.score >= 3 ? 1 : 0;
+    endGame(gain, gain ? `Bubby remembered it! +${gain} happy, -1g` : 'Good exercise anyway. -1g');
+  }
+}
+
 function updateGame(rdt) {
   if (!G) return;
   G.t += rdt;
   if (G.type === 'catch') return updateCatch(rdt);
+  if (G.type === 'rope') return updateRope(rdt);
+  if (G.type === 'copy') return updateCopy(rdt);
   if (G.phase === 'reveal' && G.t > 1.1) {
     if (G.round >= 5) { G.phase = 'done'; G.t = 0; }
     else { G.round++; G.phase = 'guess'; G.look = 0; }
@@ -240,7 +353,69 @@ function updateGame(rdt) {
   }
 }
 
+/* ---------------- Petting: tap Bubby and it reacts to its personality ---------------- */
+// Personality follows the adult form. Babies and children are still carefree.
+const pick = a => a[(Math.random() * a.length) | 0];
+const LINES = {
+  radiant: ['Bubby strikes a proud pose!', 'Bubby twirls. Obviously adorable', 'Bubby basks in the attention', 'Bubby sparkles with pride'],
+  daisy: ['Bubby blushes and smiles', 'Bubby leans into your hand', 'Bubby hums happily', 'Aww, Bubby feels loved'],
+  baby: ['Bubby squeaks with joy!', 'Bubby wiggles all over', 'Bubby giggles'],
+  child: ['Bubby bounces with joy!', 'Bubby squeals “again!”', 'Bubby giggles and wiggles'],
+  senior: { radiant: ['Elder Bubby chuckles, still a showman'], daisy: ['Elder Bubby smiles warmly'], thistle: ['Elder Bubby grumbles, but leans in'], none: ['Elder Bubby smiles'] },
+  grumpy: ['Hmph. Bubby doesn\u2019t like being poked', 'Bubby scowls at you', 'Bubby huffs and turns away'],
+  softening: ['…Fine. Bubby allows it', 'Bubby\u2019s scowl is slipping'],
+  melted: ['Bubby secretly loves this', 'Bubby purrs, pretending not to', 'Hmph… don\u2019t stop'],
+  sick: ['Bubby sighs weakly. It needs medicine', 'Bubby feels too poorly for fuss'],
+  tantrum: ['Bubby is in no mood for cuddles!'],
+  asleep: ['Shh… Bubby is sleeping', 'Bubby stirs and snores on'],
+  asleepThistle: ['Bubby grumbles in its sleep'],
+  seed: ['The seed wiggles', 'Something stirs inside the seed…'],
+};
+function spawnFx(kind, n) {
+  const top = GROUND - 46 + HEADTOP[S.stage];
+  for (let i = 0; i < n; i++) PET.fx.push({ kind, x: PET.x + (i - (n - 1) / 2) * 9 + (Math.random() * 4 - 2), y: top + 2 + Math.random() * 3, vx: Math.random() * 6 - 3, vy: 12 + Math.random() * 6, t: -i * .12, life: 1.2 });
+}
+function petHit(e) {
+  const r = scene.getBoundingClientRect(), cx = (e.clientX - r.left) / r.width * SW, cy = (e.clientY - r.top) / r.height * SH;
+  if (S.stage === 'seed') return Math.abs(cx - 50) <= 11 && cy >= 44 && cy <= GROUND + 3;
+  return Math.abs(cx - PET.x) <= 15 && cy >= GROUND - 46 + HEADTOP[S.stage] - 2 && cy <= GROUND + 3;
+}
+function petBubby() {
+  if (!S || S.ended || S.paused || G || OV) return;
+  if (A && A.type !== 'sparkle' && A.type !== 'happy' && A.type !== 'pet') return;
+  unlockAudio();
+  const v = S.variant, st = S.stage;
+  if (st === 'seed') { toast(pick(LINES.seed)); A = { type: 'sparkle', t: 0, dur: .7 }; beep(740, .05); return; }
+  const now = performance.now();
+  PET.pets = now - PET.lastPet < 9000 ? PET.pets + 1 : 1; PET.lastPet = now;
+  S.stats.pets = (S.stats.pets || 0) + 1;
+  PET.fx.length = 0;
+  if (S.asleep) { toast(pick(v === 'thistle' ? LINES.asleepThistle : LINES.asleep)); beep(300, .06); return; }
+  if (S.call && S.call.reason === 'tantrum') { A = { ...ANIM.no, t: 0 }; toast(pick(LINES.tantrum)); beep(200, .1); return; }
+  if (S.sick) { A = { type: 'pet', t: 0, dur: 1, mood: 'sick', move: 'none' }; toast(pick(LINES.sick)); spawnFx('heart', 1); beep(330, .1); return; }
+  const n = PET.pets, kind = st === 'baby' ? 'baby' : st === 'child' ? 'child' : null;
+  let anim, lines, hearts;
+  if (kind === 'baby') { anim = { mood: 'happy', move: 'wiggle', dur: 1.1 }; lines = LINES.baby; hearts = 2; }
+  else if (kind === 'child') { anim = { mood: 'happy', move: 'hop', dur: 1.1 }; lines = LINES.child; hearts = 2; }
+  else if (v === 'thistle') {
+    // Grumpy at first, and warms up if you keep going.
+    const grumpyUntil = st === 'senior' ? 1 : 2;
+    if (n <= grumpyUntil) { anim = { mood: 'angry', mouth: 'flat', move: 'shake', dur: .9, bang: true }; lines = LINES.grumpy; hearts = 0; spawnFx('puff', 1); }
+    else if (n === grumpyUntil + 1) { anim = { mood: 'normal', mouth: 'flat', move: 'none', dur: 1 }; lines = LINES.softening; hearts = 1; }
+    else { anim = { mood: 'happy', move: 'sway', dur: 1.2 }; lines = st === 'senior' ? LINES.senior.thistle : LINES.melted; hearts = 2 + (n > 5 ? 1 : 0); }
+  }
+  else if (v === 'radiant') { anim = { mood: 'happy', move: 'hop', dur: 1.2, sparkle: true }; lines = st === 'senior' ? LINES.senior.radiant : LINES.radiant; hearts = 2; }
+  else { anim = { mood: 'happy', move: 'sway', dur: 1.4 }; lines = st === 'senior' ? LINES.senior[v || 'none'] : LINES.daisy; hearts = 4; }
+  A = { type: 'pet', t: 0, ...anim };
+  toast(pick(lines));
+  if (hearts) spawnFx('heart', hearts);
+  if (anim.mood === 'angry') { beep(180, .09); later(110, () => beep(150, .12)); }
+  else { beep(784, .05); later(90, () => beep(988, .07)); }
+}
+
 function updatePet(rdt) {
+  for (const f of PET.fx) f.t += rdt;
+  PET.fx = PET.fx.filter(f => f.t < f.life);
   PET.moving = false;
   if (S.stage === 'seed' || S.ended || A || G || S.asleep || S.paused || (S.call && S.call.reason === 'tantrum')) return;
   if (PET.wait > 0) { PET.wait -= rdt; return; }
@@ -527,14 +702,17 @@ function wire() {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (!$('#viewSettings').hidden) { if (e.key === 'Escape') { e.preventDefault(); closeSettings(); } return; }
     const k = e.key.toLowerCase();
-    if (G && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (G && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) {
       e.preventDefault();
-      if (G.type === 'catch') { G.hold = e.key === 'ArrowLeft' ? -1 : 1; G.target = null; } else guess(e.key === 'ArrowLeft' ? -1 : 1);
+      const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+      if (G.type === 'catch') { if (dir) { G.hold = dir; G.target = null; } }
+      else if (G.type === 'guess') { if (dir) guess(dir); }
+      else if (!e.repeat) { if (G.type === 'rope') jump(); else if (G.type === 'copy') copyPress(dir + 1); }
       return;
     }
     if (e.key === 'Escape') { if (OV && OV !== 'game') { e.preventDefault(); closeOverlays(); } return; }
     if (OV === 'feed' && (k === '1' || k === '2')) return runAction(k === '1' ? 'meal' : 'snack');
-    if (OV === 'play' && (k === '1' || k === '2')) return startGame(k === '1' ? 'guess' : 'catch');
+    if (OV === 'play' && '1234'.includes(k) && k) return startGame(['guess', 'catch', 'rope', 'copy'][+k - 1]);
     if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); $('#smart').click(); return; }
     if (KEYS[k]) runAction(KEYS[k]);
   });
@@ -556,8 +734,16 @@ function wire() {
     const r = scene.getBoundingClientRect();
     G.target = clamp((e.clientX - r.left) / r.width * SW, 13, 87);
   };
-  scene.addEventListener('pointerdown', e => { if (G && G.type === 'catch') { steering = true; steer(e); try { scene.setPointerCapture(e.pointerId); } catch (_) {} } });
-  scene.addEventListener('pointermove', e => { if (steering) steer(e); });
+  scene.addEventListener('pointerdown', e => {
+    if (G && G.type === 'catch') { steering = true; steer(e); try { scene.setPointerCapture(e.pointerId); } catch (_) {} }
+    else if (G && G.type === 'rope') { e.preventDefault(); jump(); }
+    else if (G && G.type === 'copy') { e.preventDefault(); const r = scene.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * SW; copyPress(x < 36 ? 0 : x < 64 ? 1 : 2); }
+    else if (!G && S && !S.ended && !S.paused && !OV && petHit(e)) { e.preventDefault(); petBubby(); }
+  });
+  scene.addEventListener('pointermove', e => {
+    if (steering) steer(e);
+    else if (!G && S && !S.ended) scene.style.cursor = !OV && !S.paused && petHit(e) ? 'pointer' : '';
+  });
   ['pointerup', 'pointercancel'].forEach(ev => scene.addEventListener(ev, () => { steering = false; if (G && G.type === 'catch') G.target = null; }));
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });

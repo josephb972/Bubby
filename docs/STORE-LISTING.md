@@ -40,9 +40,14 @@ Calm, not naggy
 • Bubby sleeps during the bedtime you choose and stays quiet at night.
 • At most 6 care reminders a day, never two within 40 minutes, and you can turn them off.
 
-Two minigames
+Four minigames
 • Seed catch: catch falling seeds for 20 seconds. Gold seeds are worth 3, pebbles cost 2.
 • Which way?: guess which way Bubby will look.
+• Jump rope: tap to jump as the rope sweeps the ground. Don't trip!
+• Copy me: watch Bubby hop between three pads, then repeat the hops.
+
+Pet your Bubby
+• Tap Bubby to pet it. Each personality reacts differently: show-off, shy, or grumpy until it warms up.
 
 Private
 • No account, no ads, no tracking. Your pet is saved only in your browser, and Bubby sends nothing over the internet.

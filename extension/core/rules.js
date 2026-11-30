@@ -68,7 +68,7 @@ export function fresh(gen = 1, cfg = defaultCfg(), now = Date.now()) {
     asleep: false, lights: true, awakeT: 0, sleepT: 0,
     call: null, mistakes: 0, snacks: [], variant: null, chubby: false,
     ended: null, paused: false, nextPoop: 30, nextTantrum: 55,
-    stats: { meals: 0, snacks: 0, games: 0, wins: 0, cleans: 0, meds: 0, scolds: 0, sick: 0, bestCatch: 0 },
+    stats: { meals: 0, snacks: 0, games: 0, wins: 0, cleans: 0, meds: 0, scolds: 0, sick: 0, bestCatch: 0, bestRope: 0, pets: 0 },
     events: [], evSeq: 0, notifiedSeq: 0, seenSeq: 0,
     notif: { day: '', count: 0, lastAt: 0 },
   };
