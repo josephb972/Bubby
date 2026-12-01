@@ -1,0 +1,16 @@
+{
+  "voice": "af_bella",
+  "speed": 1.1,
+  "gap": 0.16,
+  "sceneGap": 0.3,
+  "scenes": [
+    { "id": "hook", "phrases": ["Okay, I have ten minutes to get ready for my first picnic date."] },
+    { "id": "skin", "phrases": ["So, dewdrop skincare first. Glowing is non-negotiable."] },
+    { "id": "fit", "phrases": ["Now the fit. Wizard hat? No. Sunglasses? Too mysterious. Heart sweater? Yes."] },
+    { "id": "on", "phrases": ["Heart sweater, bow tie, heart glasses, and obviously, a crown."] },
+    { "id": "spark", "phrases": ["Last, a little sparkle."] },
+    { "id": "check", "phrases": ["Okay, fit check. Ten out of ten.", "Outfit details are on screen, all from the Bubby shop."] },
+    { "id": "picnic", "phrases": ["I get there, and he's wearing the same sweater.", "It's fate."] },
+    { "id": "outro", "phrases": ["Crown or no crown? Tell me in the comments."] }
+  ]
+}

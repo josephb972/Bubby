@@ -1,29 +1,29 @@
-// GRWM ("get ready with me") TikTok for the clothes and garden shop, with a voice-over.
+// HOW-TO TikTok for the clothes and garden shop, with a voice-over: "How to dress your Bubby, in six easy steps".
 // A friendly voice (Kokoro, a free open-source neural voice) takes you through six steps; the picture is the real shop in the real
-// extension (tools/grwm/capture.mjs), zoomed and tapped in time with the words, with karaoke captions that follow the voice.
-// Usage:  node tools/grwm/render.mjs   (runs everything: the voice, the real screenshots, the frames, the music and the mix)
-//   needs Playwright with Chromium, ffmpeg, and a Python venv with kokoro-onnx (see tools/grwm/README.md)
-//   → dist/grwm/bubby-grwm-tiktok.mp4              voice-over + music + sound effects, -14 LUFS
-//     dist/grwm/bubby-grwm-tiktok-no-music.mp4     voice-over + sound effects only (to add a trending sound in TikTok)
-//     dist/grwm/cover.jpg
+// extension (tools/howto/capture.mjs), zoomed and tapped in time with the words, with karaoke captions that follow the voice.
+// Usage:  node tools/howto/render.mjs   (runs everything: the voice, the real screenshots, the frames, the music and the mix)
+//   needs Playwright with Chromium, ffmpeg, and a Python venv with kokoro-onnx (see tools/howto/README.md)
+//   → dist/howto/bubby-howto-tiktok.mp4             voice-over + music + sound effects, about -15 LUFS
+//     dist/howto/bubby-howto-tiktok-no-music.mp4    voice-over + sound effects only (to add a trending sound in TikTok)
+//     dist/howto/cover.jpg
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { openPage, repo } from '../lib/page.mjs';
 
-const out = join(repo, 'dist', 'grwm');
+const out = join(repo, 'dist', 'howto');
 await mkdir(out, { recursive: true });
 const FPS = 30;
-const PY = process.env.GRWM_PYTHON, MODEL = process.env.GRWM_KOKORO;
-if (!existsSync(join(out, 'voice.wav')) || process.env.GRWM_REVOICE) {
-  if (!PY || !MODEL) throw new Error('Set GRWM_PYTHON (a python with kokoro-onnx) and GRWM_KOKORO (the folder with kokoro-v1.0.onnx and voices-v1.0.bin), see tools/grwm/README.md');
+const PY = process.env.HOWTO_PYTHON, MODEL = process.env.HOWTO_KOKORO;
+if (!existsSync(join(out, 'voice.wav')) || process.env.HOWTO_REVOICE) {
+  if (!PY || !MODEL) throw new Error('Set HOWTO_PYTHON (a python with kokoro-onnx) and HOWTO_KOKORO (the folder with kokoro-v1.0.onnx and voices-v1.0.bin), see tools/howto/README.md');
   console.log('recording the voice-over…');
-  console.log(execFileSync(PY, [join(repo, 'tools/grwm/tts.py'), MODEL, out], { encoding: 'utf8' }));
+  console.log(execFileSync(PY, [join(repo, 'tools/howto/tts.py'), MODEL, out], { encoding: 'utf8' }));
 }
-if (!existsSync(join(out, 'shots', 'pod-day.png')) || process.env.GRWM_RECAPTURE) {
+if (!existsSync(join(out, 'shots', 'pod-day.png')) || process.env.HOWTO_RECAPTURE) {
   console.log('recording the real shop…');
-  execFileSync('node', [join(repo, 'tools/grwm/capture.mjs'), out], { stdio: 'inherit' });
+  execFileSync('node', [join(repo, 'tools/howto/capture.mjs'), out], { stdio: 'inherit' });
 }
 const TL = JSON.parse(await readFile(join(out, 'timeline.json'), 'utf8'));
 const boxes = JSON.parse(await readFile(join(out, 'boxes.json'), 'utf8'));
@@ -38,16 +38,16 @@ const P = (id, n) => SC[id].phrases[n];
 const EV = {
   tapShop: P('shop', 0).start + 1.0,
   pointsAt: P('shop', 1).start + .2,
-  freeAt: startOf(P('base', 0), 'A free'),
+  freeAt: startOf(P('base', 0), 'free gift'),
   chips: ['Bulb', 'Bud', 'Blossom', 'Elder'].map(w => startOf(P('sizes', 1), w)),
   keepAt: startOf(P('sizes', 2), 'every future'),
   tapBuy: startOf(P('outfit', 1), 'Tap buy') + .35,
   tapConfirm: startOf(P('outfit', 1), 'confirm') + .15,
   bought: startOf(P('outfit', 1), 'done') + .1,
   undoAt: startOf(P('outfit', 1), 'ten seconds'),
-  hearts: P('acc', 0).start + .15, bowtie: startOf(P('acc', 0), 'a bow tie'), crown: startOf(P('acc', 1), 'crown'),
+  hearts: startOf(P('acc', 0), 'Heart glasses'), bowtie: startOf(P('acc', 0), 'a bow tie'), crown: startOf(P('acc', 1), 'crown'),
   bunting: startOf(P('garden', 0), 'Bunting'), tree: startOf(P('garden', 0), 'an apple tree'), lantern: startOf(P('garden', 0), 'a lantern'), fireflies: startOf(P('garden', 0), 'fireflies'),
-  lightsOff: P('garden', 1).start + .15, glowAt: startOf(P('garden', 1), 'it glows'),
+  lightsOff: P('garden', 1).start + .15, glowAt: startOf(P('garden', 1), 'glow'),
   ready: P('reveal', 0).start, cta: P('reveal', 1).start,
 };
 
@@ -152,7 +152,7 @@ await page.evaluate(async ({ TL, EV, boxes, shots }) => {
     x.restore();
   }
   /* --- the step header and the progress dots --- */
-  const STEPS = [['shop', 'open the shop'], ['base', 'the base'], ['sizes', 'the size'], ['outfit', 'the outfit'], ['acc', 'accessories'], ['garden', 'the garden']];
+  const STEPS = [['shop', 'open the shop'], ['base', 'open Clothes'], ['sizes', 'choose the size'], ['outfit', 'buy it'], ['acc', 'add accessories'], ['garden', 'decorate the garden']];
   function header(t, id) {
     const i = STEPS.findIndex(s => s[0] === id); if (i < 0) return;
     const s = SC[id], k = back(k01(t, s.start - .05, s.start + .25));
@@ -213,8 +213,8 @@ await page.evaluate(async ({ TL, EV, boxes, shots }) => {
     const scene = TL.scenes.find(s => t >= s.start && t < s.end) || TL.scenes[TL.scenes.length - 1], id = scene.id;
     if (id === 'hook') {
       const p1 = SC.hook.phrases[0], k = back(k01(t, 0, .35));
-      say('get ready', W / 2, 400, 128, { pop: k, rot: -.02 }); say('with me', W / 2, 540, 128, { pop: k, rot: .015 });
-      if (t > p1.start + .6) say('(and my tiny pet)', W / 2, 640, 60, { pop: back(k01(t, p1.start + .6, p1.start + .85)), stroke: 14, col: LAV, dcol: '#7d68d0' });
+      say('how to dress', W / 2, 400, 120, { pop: k, rot: -.02 }); say('your Bubby', W / 2, 540, 128, { pop: k, rot: .015 });
+      if (t > p1.start + .6) say('6 easy steps', W / 2, 668, 62, { pop: back(k01(t, p1.start + .6, p1.start + .85)), stroke: 14, col: LAV, dcol: '#7d68d0' });
       if (t > SC.hook.phrases[1].start - .05) closet(t, k01(t, SC.hook.phrases[1].start - .05, SC.hook.phrases[1].start + .3));
       const h = hop(t); x.save(); x.fillStyle = 'rgba(150,90,170,.18)'; x.beginPath(); x.ellipse(W / 2, 1280 + 6, 190, 30, 0, 0, 7); x.fill(); x.restore();
       bubby('leafling', 'adult', { variant: 'daisy', mood: 'happy', outfit: { head: 'petalbow' } }, W / 2, 1280 + h.dy, 10, h.sq);
@@ -222,14 +222,14 @@ await page.evaluate(async ({ TL, EV, boxes, shots }) => {
       /* the call to action */
       const a = t - EV.cta, kk = outQ(k01(a, 0, .5)), lk = back(k01(a, 0, .35));
       x.save(); x.translate(W / 2, 340); x.scale(lk, lk); logo(0, 0, 170); x.restore();
-      say('bubby shop · clothes + decor', W / 2, 450, 46, { stroke: 12 });
+      say('now try it yourself', W / 2, 450, 50, { stroke: 12 });
       if (a > .5) { const q = back(k01(a, .5, .8)); x.save(); x.translate(W / 2, 545); x.scale(q, q); x.fillStyle = INK; rr(-330, -48, 660, 96, 48); x.fill(); x.font = '600 48px Fredoka'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('free on Chrome + Edge', 0, 3); x.restore(); }
       const im = IM['pod-day'], pw = 500, ph2 = pw * im.height / im.width; x.save(); x.translate(0, (1 - kk) * 1200); x.shadowColor = 'rgba(120,60,150,.3)'; x.shadowBlur = 50; x.shadowOffsetY = 20; rr((W - pw) / 2, 640, pw, ph2, 36); x.clip(); x.drawImage(im, (W - pw) / 2, 640, pw, ph2); x.restore();
       watermark(); captions(t); return C.toDataURL('image/jpeg', .95);
     } else {
       header(t, id);
-      if (id === 'shop') { const c = camAt(shotKeys.shop, t); card(() => { drawCam(c); ripple(c, boxes.shopBtn, EV.tapShop, t); ring(c, { x: 18, y: 14, w: 330, h: 112 }, EV.pointsAt, EV.pointsAt + 2.6, t); }, scene.start, t); sticker('points are earned by playing', W / 2, 1245, EV.pointsAt + .4, t, { size: 40 }); }
-      if (id === 'base') { const c = camAt(shotKeys.base, t); card(() => { drawCam(c); if (c.img === 'clothes-bow') ring(c, boxes.bowCard, EV.freeAt, scene.end, t, 8); }, scene.start, t); sticker('free gift', W / 2 + 230, 1210, EV.freeAt, t, { rot: .05 }); }
+      if (id === 'shop') { const c = camAt(shotKeys.shop, t); card(() => { drawCam(c); ripple(c, boxes.shopBtn, EV.tapShop, t); ring(c, { x: 18, y: 14, w: 330, h: 112 }, EV.pointsAt, EV.pointsAt + 2.6, t); }, scene.start, t); sticker('earn points by playing', W / 2, 1245, EV.pointsAt + .4, t, { size: 40 }); }
+      if (id === 'base') { const c = camAt(shotKeys.base, t); card(() => { drawCam(c); if (c.img === 'clothes-bow') ring(c, boxes.bowCard, EV.freeAt, scene.end, t, 8); }, scene.start, t); sticker('free gift', W / 2 + 230, 1210, EV.freeAt - .1, t, { rot: .05 }); }
       if (id === 'sizes') {
         const c = camAt(shotKeys.sizes, t); card(() => { drawCam(c);
           const names = ['S', 'M', 'L', 'XL']; names.forEach((s, i) => ring(c, boxes.sizeChips[s], EV.chips[i], EV.chips[i] + .75, t, 6)); }, scene.start, t);
@@ -243,7 +243,7 @@ await page.evaluate(async ({ TL, EV, boxes, shots }) => {
       }
       if (id === 'acc') {
         const items = [['preview-hearts', 'heart glasses', EV.hearts], ['preview-bowtie', 'bow tie', EV.bowtie], ['preview-crown', 'little crown', EV.crown]];
-        const cur = items.filter(i => t >= i[2]).pop() || items[0];
+        const cur = items.filter(i => t >= i[2]).pop() || ['preview-sweater', '', 0];   // until the glasses are named, Bubby still wears the sweater
         card(() => { x.fillStyle = '#e9f6f2'; x.fillRect(IX, IY, IW, IH); }, scene.start, t);
         previewBig(cur[0], W / 2, 800, 800, cur[2], t);
         items.forEach(([, name, at], i) => sticker(name, [W / 2 - 250, W / 2 + 250, W / 2][i], [1180, 1180, 1270][i], at + .1, t, { size: 40, col: [PINK, LAV, '#ffd56a'][i], rot: [-.05, .05, 0][i] }));
@@ -278,7 +278,6 @@ for (let f = 0; f < frames; f++) {
   const url = await page.evaluate(t => window.render(t), f / FPS);
   const buf = Buffer.from(url.split(',')[1], 'base64');
   if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-  if (f === Math.round((EV.bought + .8) * FPS)) await writeFile(join(out, 'cover.jpg'), buf);   // the sweater just bought, with Undo
   if (f % 90 === 0) process.stdout.write(`  ${f}/${frames}\r`);
 }
 ff.stdin.end();
@@ -289,6 +288,7 @@ if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 const mix = (music, file) => new Promise((res, rej) => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', join(out, 'voice.wav'), '-i', join(out, 'sfx.wav'), '-i', join(out, 'bed.wav'),
   '-filter_complex', `[1:a]aresample=44100,volume=1.0[v];[2:a]volume=.4[s];[3:a]volume=${music ? .38 : 0}[m];[v][s][m]amix=inputs=3:normalize=0:duration=longest,loudnorm=I=-14:TP=-1.5:LRA=11[a]`,
   '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', String(TOTAL), '-movflags', '+faststart', join(out, file)], { stdio: 'inherit' }).on('close', c => c ? rej(new Error('mix ' + c)) : res()));
-await mix(true, 'bubby-grwm-tiktok.mp4');
-await mix(false, 'bubby-grwm-tiktok-no-music.mp4');
-console.log(`\ndist/grwm/bubby-grwm-tiktok.mp4 · bubby-grwm-tiktok-no-music.mp4 · cover.jpg (${frames} frames, ${TOTAL.toFixed(1)} s)`);
+await mix(true, 'bubby-howto-tiktok.mp4');
+await mix(false, 'bubby-howto-tiktok-no-music.mp4');
+await new Promise((res, rej) => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '1.25', '-i', join(out, 'bubby-howto-tiktok.mp4'), '-frames:v', '1', '-q:v', '2', join(out, 'cover.jpg')]).on('close', c => c ? rej(new Error('cover ' + c)) : res()));   // the title card makes the cover
+console.log(`\ndist/howto/bubby-howto-tiktok.mp4 · bubby-howto-tiktok-no-music.mp4 · cover.jpg (${frames} frames, ${TOTAL.toFixed(1)} s)`);

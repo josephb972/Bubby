@@ -1,6 +1,6 @@
-// Records the real shop in the real extension for the GRWM video: opens it, tries clothes on, picks a size, buys (confirm, then
+// Records the real shop in the real extension for the how-to video: opens it, tries clothes on, picks a size, buys (confirm, then
 // bought with Undo), buys an outfit and a garden, then screenshots the pod by day and by night.
-// Usage: node tools/grwm/capture.mjs <out-dir>   (needs Playwright with Chromium)
+// Usage: node tools/howto/capture.mjs <out-dir>   (needs Playwright with Chromium)
 // Writes <out-dir>/shots/*.png, shots/preview-*.png (the pixel-perfect try-on screen) and boxes.json (where things are, for taps).
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ext = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'extension');
-const out = join(process.argv[2] || 'dist/grwm', 'shots');
+const out = join(process.argv[2] || 'dist/howto', 'shots');
 await mkdir(out, { recursive: true });
 
 const ctx = await chromium.launchPersistentContext('', { channel: 'chromium', headless: true, viewport: { width: 468, height: 600 }, deviceScaleFactor: 2,

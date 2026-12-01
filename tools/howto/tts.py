@@ -1,13 +1,13 @@
-"""Turns tools/grwm/script.json into a voice-over: one clip per phrase (Kokoro, a free open-source neural voice),
+"""Turns tools/howto/script.json into a voice-over: one clip per phrase (Kokoro, a free open-source neural voice),
 placed on a timeline. Writes voice.wav and timeline.json (scene and phrase start and end times) for the video renderer.
-Usage: python3 tools/grwm/tts.py <kokoro-model-dir> <out-dir>
-(the model dir holds kokoro-v1.0.onnx and voices-v1.0.bin; see tools/grwm/README.md)"""
+Usage: python3 tools/howto/tts.py <kokoro-model-dir> <out-dir> [script.json]   (the script defaults to the one next to this file)
+(the model dir holds kokoro-v1.0.onnx and voices-v1.0.bin; see tools/howto/README.md)"""
 import json, sys, wave
 import numpy as np
 from kokoro_onnx import Kokoro
 
 model_dir, out_dir = sys.argv[1], sys.argv[2]
-script = json.load(open(__file__.replace('tts.py', 'script.json')))
+script = json.load(open(sys.argv[3] if len(sys.argv) > 3 else __file__.replace('tts.py', 'script.json')))
 k = Kokoro(f'{model_dir}/kokoro-v1.0.onnx', f'{model_dir}/voices-v1.0.bin')
 SR = 24000
 

@@ -1,0 +1,16 @@
+{
+  "voice": "af_heart",
+  "speed": 1.06,
+  "gap": 0.26,
+  "sceneGap": 0.5,
+  "scenes": [
+    { "id": "hook", "phrases": ["How to dress your Bubby, in six easy steps.", "Clothes, sizes, and a whole garden."] },
+    { "id": "shop", "phrases": ["Step one: open the shop.", "Everything's bought with points you earn playing."] },
+    { "id": "base", "phrases": ["Step two: open Clothes. The pink bow is a free gift."] },
+    { "id": "sizes", "phrases": ["Step three: choose the size.", "Every stage has its own: Bulb, Bud, Blossom, Elder.", "Buy a size once, and every future Bubby keeps it."] },
+    { "id": "outfit", "phrases": ["Step four: buy it. Here, a heart sweater.", "Tap buy, confirm, done. And you get ten seconds to undo."] },
+    { "id": "acc", "phrases": ["Step five: add accessories. Heart glasses, a bow tie,", "and a crown."] },
+    { "id": "garden", "phrases": ["Step six: decorate the garden. Bunting, an apple tree, a lantern, fireflies.", "At night, the lantern and fireflies glow."] },
+    { "id": "reveal", "phrases": ["That's it. Your Bubby is dressed.", "Which one will you buy first?"] }
+  ]
+}
