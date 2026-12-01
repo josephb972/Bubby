@@ -1,2 +1,10 @@
 bubby-extension.zip
 dist/
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+android/local.properties
+android/*.apk
