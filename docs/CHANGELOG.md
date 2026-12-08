@@ -4,7 +4,7 @@ Newest first. `extension/manifest.json` holds the current version; `node tools/v
 Each entry says whether that version has been submitted to the stores (set with `node tools/version.mjs submitted X.Y.Z`).
 
 ## 1.4.0 (1 Dec 2026): Jump rope, Copy me, petting
-Status: in progress; **not submitted**. Package: `release/bubby-1.4.0.zip` (build it with `node tools/package.mjs`).
+Status: built and tested; **not submitted**. Package: `release/bubby-1.4.0.zip`. Android test build: `release/bubby-android-1.4.0.apk` (version code 10400, signed with the test key, so it installs over 1.3.0).
 
 **Added**
 - **Jump rope** (Play → 3): a rope swings round for 20 seconds; tap the garden or press Space or ↑ to jump as it sweeps under Bubby's feet.
