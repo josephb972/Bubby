@@ -260,6 +260,41 @@ for (const name of ['Pixel 7', 'Galaxy S9+']) {
   await ctx.close();
 }
 
+// Trips (1.5.0): Bubby away at a destination on a phone
+{
+  const { ctx, page, errors } = await phone('Pixel 7');
+  const vp = page.viewportSize();
+  for (const [dest, act] of [['beach', 'swim'], ['city', 'samba'], ['mountain', 'ski']]) {
+    await page.evaluate(({ dest, act }) => {
+      const S = JSON.parse(localStorage.getItem('bubby')), now = Date.now();
+      Object.assign(S, { stage: 'adult', race: 'puddle', seedRace: 'puddle', variant: 'daisy', stageT: 3600, hatchedAt: now - 3 * 86400e3, lastT: now, name: 'Pip',
+        sick: false, call: null, poops: [], hunger: 4, happy: 4, asleep: false, lights: true, lastSeenAt: now, seenSeq: S.evSeq,
+        trip: { dest, act, t: 0, dur: 9999, n: 1 } });
+      localStorage.setItem('bubby', JSON.stringify(S));
+      Storage.prototype.setItem = () => {};
+    }, { dest, act });
+    await page.reload(); await page.waitForSelector('#app.toy'); await page.waitForTimeout(900);
+    await page.evaluate(() => document.querySelector('#btnAwayOk:not([hidden])')?.click());
+    await page.waitForTimeout(300);
+    check(await page.isVisible('#tripTag'), `phone: the trip label shows (${await page.textContent('#tripTag')})`);
+    const tag = await page.locator('#tripTag').boundingBox(), scr = await page.locator('.tscene').boundingBox();
+    check(tag.x >= scr.x - 1 && tag.x + tag.width <= scr.x + scr.width + 1, 'phone: the label stays inside the pod screen');
+    if (shots) await page.screenshot({ path: join(shots, `Pixel7-trip-${act}.png`) });
+  }
+  await page.tap('.hot[data-act="feed"]'); await page.waitForTimeout(200);
+  check(/away/.test(await page.textContent('#toast')), 'phone: care says Bubby is away');
+  check(/skiing/.test(await page.textContent('#smartLabel')), 'phone: the big button says what Bubby is doing');
+  const trips = await page.evaluate(async () => {
+    const { plan } = await import('/mobile/mobile.js');
+    const S = JSON.parse(localStorage.getItem('bubby')), now = Date.now();
+    S.trip = null; S.nextTrip = 30; S.lastT = now; S.notif.lastKey = null; S.cfg.notify = true;
+    return plan(S, now).filter(n => /^(Bubby|Pip) is (in|at) /.test(n.title));
+  });
+  check(trips.length >= 1 && /Back in a few minutes/.test(trips[0].body), `the notification forecast includes a trip note (${trips[0] && trips[0].title})`);
+  check(!errors.length, `no errors on the trip screens${errors.length ? ': ' + errors.join('; ') : ''}`);
+  await ctx.close();
+}
+
 await browser.close();
 console.log(failed ? `${failed} check(s) failed` : 'All mobile checks passed');
 process.exit(failed ? 1 : 0);

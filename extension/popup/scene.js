@@ -4,6 +4,7 @@ import { pace, RACES, RARE_RACE } from '../core/rules.js';
 import { drawBack, drawAmbient, drawGlow, groundStyle } from '../art/decor.js';
 import { looseGarment } from '../art/wardrobe.js';
 import { outfitFor } from '../core/shop.js';
+import { drawTrip } from './trips.js';
 // Reduced motion freezes the garden's ambient effects (butterflies, petals, fireflies)
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -123,6 +124,7 @@ export function drawScene(sx, S, A, G, PET, time, BH = null) {
   sx.clearRect(0, 0, SW, SH);
   drawBack(sx, home);
 
+  if (!S.ended && drawTrip(sx, S, time)) return; // Bubby is away: show where
   if (S.ended) {
     blit(petSprite('seed', {}), 50 - 24, GROUND - 44);
     sparkles(sx, 50, GROUND - 16, time, 14);

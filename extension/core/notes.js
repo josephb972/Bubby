@@ -1,9 +1,10 @@
 // Which notifications Bubby sends, and what they say. Shared by the extension's background worker and the Android
 // app (which plans them ahead), so both always send the same ones.
-import { needKey, fullName, DISEASES, ITEMS, dosesLeft } from './rules.js';
+import { needKey, fullName, DISEASES, ITEMS, dosesLeft, tripInfo } from './rules.js';
 
 export const DAILY_LIMIT = 6;            // need notifications per day
 export const MIN_GAP = 40 * 60 * 1000;   // between two need notifications
+export const TRIP_DAILY = 4;             // "Bubby is at the beach" notes per day
 
 export const NEED_COPY = {
   hungry: { title: 'Bubby is hungry', message: 'Its tummy is empty. Feed it a meal before it gets upset.', buttons: [['meal', 'Feed a meal'], ['open', 'Open Bubby']] },
@@ -32,6 +33,17 @@ export function pickNotes(S, newEvents, now) {
   if (end) return [{ id: 'bubby-life', title: end.text, message: `A new seed is waiting for you. Generation ${S.gen + 1} starts when you plant it.`, buttons: [['open', 'Open Bubby']] }];
   const grew = newEvents.filter(e => e.type === 'evolve').pop();
   if (grew) out.push({ id: 'bubby-life', title: grew.text, message: `Come and see ${S.name || 'Bubby'} the ${fullName(S)}.`, buttons: [['open', 'Open Bubby']] });
+
+  // Trips: one quiet "Bubby is…" note when it leaves (skipped if it was already home again by the time we looked)
+  const left = newEvents.filter(e => e.type === 'trip').pop(), info = tripInfo(S);
+  if (left && info && S.trip.n === left.n && !S.asleep) {
+    const today = dayKey(now);
+    if (S.notif.tripDay !== today) { S.notif.tripDay = today; S.notif.tripCount = 0; }
+    if (S.notif.tripCount < TRIP_DAILY) {
+      S.notif.tripCount++;
+      out.push({ id: 'bubby-trip', title: `Bubby is ${info.at[0].toLowerCase() + info.at.slice(1)}`, message: `It is ${info.act.doing}. Back in a few minutes.`, buttons: [['open', 'Peek at Bubby']], silent: true });
+    }
+  }
 
   // Needs: one notification per new need, with a daily limit, a minimum gap, and quiet hours while Bubby sleeps.
   const key = needKey(S);

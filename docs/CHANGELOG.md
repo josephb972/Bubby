@@ -3,6 +3,37 @@
 Newest first. `extension/manifest.json` holds the current version; `node tools/version.mjs` checks that every doc agrees with it.
 Each entry says whether that version has been submitted to the stores (set with `node tools/version.mjs submitted X.Y.Z`).
 
+## 1.5.0 (8 Dec 2026): Fewer illnesses and trips
+Status: built and tested; **not submitted**. Package: `release/bubby-1.5.0.zip`. Android test build: `release/bubby-android-1.5.0.apk`.
+
+**Added**
+- **Trips.** A healthy, fed, happy Bud or older Bubby now and then goes off for 3 to 7 minutes (about a minute on Quick), 1 to 3 times a
+  day. It picks a destination at random and does something that fits it, and the pod screen shows the place with a label ("At the beach"):
+  - **Mountains:** skiing, or cocoa at the lodge. +1 happy, burns weight.
+  - **Beach:** swimming, or tanning in sunglasses. +1 happy.
+  - **Forest:** relaxing in a hammock, or listening to the birds. +1 happy and calms a building illness.
+  - **Faraway city:** the Paris art museum, a Kyoto tea ceremony, a Rio samba parade, or a Roman fountain. +1 happy, +10 discipline.
+  Bubby is drawn as itself in each scene (its race, variant and clothes). While away, care buttons say it is away, its needs drain slowly, and
+  nothing gets dirty or sick. It is home before bedtime. Sick, hungry, lonely or neglected Bubbies stay home. Logic: `DESTS` and the trip
+  functions in `core/rules.js`; pictures: `popup/trips.js`.
+- A quiet notification when it leaves ("Bubby is at the beach", at most 4 a day; on Android it is part of the forecast), the toolbar badge
+  **GO** in the extension, and a line in "While you were away".
+
+**Changed**
+- **Much less sickness.** Poop turns dangerous after 18 (not 12) grace units and needs 120 (not 45) of them to make Bubby ill; a clean, happy Bubby
+  recovers from a one-off slip on its own; neglect takes 45 (not 30) to cause illness; sweets cause a toothache 35% (not 60%) of the time
+  (3 snacks inside 30, not 45, grace units). Sim-check, 3 check-ins a day: Chill 4.8 to 0 illnesses a life, Classic 4.5 to 1.5.
+- Notifications now remember their buttons per notification, so a trip note can never change what a hungry note's buttons do.
+
+**Saves:** old saves load; the new fields (`trip`, `nextTrip`, `visits`, `stats.trips`) are added by `migrate()`. Nothing changes for a Bubby already
+on a trip-free life; its first trip comes within 1 to 3 hours.
+
+**Checks:** `rules-check` 158 passed; `sim-check` (illness counts above); `trip-check` (new: trips happen, end, pay off, never start when sick, hungry,
+asleep or a Bulb, end at bedtime, old saves migrate); `check-extension`; `check-mobile` (new: trip screens on a Pixel 7, label inside the pod screen,
+trip note in the notification forecast). Android test build: `release/bubby-android-1.5.0.apk` (version code 10500, test key, installs over 1.4.0).
+
+**Owner still to do:** play a few days and say whether trips feel too frequent or too rare (`tripGap` in `core/rules.js`); consider a store screenshot of a trip.
+
 ## 1.4.0 (1 Dec 2026): Jump rope, Copy me, petting
 Status: built and tested; **not submitted**. Package: `release/bubby-1.4.0.zip`. Android test build: `release/bubby-android-1.4.0.apk` (version code 10400, signed with the test key, so it installs over 1.3.0).
 

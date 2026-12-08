@@ -41,8 +41,7 @@ async function tick() {
 
 /* ---------- Notifications ---------- */
 async function show(id, { title, message, buttons = [] }, S, silent) {
-  S.notif.actions = buttons.map(b => b[0]);
-  S.notif.actionsFor = id;
+  S.notif.map = { ...(S.notif.map || {}), [id]: buttons.map(b => b[0]) };
   await chrome.notifications.create(id, {
     type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon-128.png'),
     title, message, priority: 1, silent: !!silent || S.cfg.sound === false,
@@ -55,7 +54,7 @@ async function maybeNotify(S) {
   const newEvents = S.events.filter(e => e.id > S.notifiedSeq);
   S.notifiedSeq = S.evSeq;
   if (!S.cfg.notify || !pace(S).offline) return;
-  for (const n of pickNotes(S, newEvents, now)) await show(n.id, n, S);
+  for (const n of pickNotes(S, newEvents, now)) await show(n.id, n, S, n.silent);
 }
 
 // Fallback window (outer size, so it includes the title bar and borders): the toy pod is 468×600, the compact look
@@ -88,7 +87,7 @@ chrome.notifications.onClicked.addListener(id => { chrome.notifications.clear(id
 chrome.notifications.onButtonClicked.addListener((id, index) => serial(async () => {
   chrome.notifications.clear(id);
   const S = await loadState();
-  const action = S.notif.actionsFor === id ? (S.notif.actions || [])[index] : 'open';
+  const action = ((S.notif.map || {})[id] || [])[index] || 'open';
   if (!action || action === 'open') { await openBubby(); return; }
   await quickAction(action);
 }));
