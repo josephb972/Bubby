@@ -242,7 +242,7 @@ function updateGame(rdt) {
 
 function updatePet(rdt) {
   PET.moving = false;
-  if (S.stage === 'seed' || S.ended || A || G || S.asleep || S.paused || (S.call && S.call.reason === 'tantrum')) return;
+  if (S.stage === 'seed' || S.ended || S.trip || A || G || S.asleep || S.paused || (S.call && S.call.reason === 'tantrum')) return;
   if (PET.wait > 0) { PET.wait -= rdt; return; }
   const sp = S.stage === 'senior' ? 5 : (S.sick ? 3 : (S.stage === 'baby' ? 7 : 9));
   const d = PET.tx - PET.x;
@@ -260,6 +260,8 @@ function handleEvents() {
       case 'end': G = null; A = null; closeOverlays(); showEnd(); break;
       case 'call': beepCall(); if (e.reason !== 'tantrum') toast(e.text); break;
       case 'poop': beep(200, .08); break;
+      case 'trip': beep(659, .07); later(90, () => beep(880, .07)); later(180, () => beep(1175, .1)); toast(e.text); break;
+      case 'home': beepUp(); toast(e.text); break;
       case 'sick': beep(330, .12); later(140, () => beep(260, .18)); toast(e.text); break;
       default: toast(e.text);
     }
@@ -285,6 +287,11 @@ function summarize(evs) {
   if (reasons.has('sad')) lines.push('Bubby felt lonely.');
   if (reasons.has('sleep')) lines.push('Bubby fell asleep with the lights on.');
   const p = n('poop'); if (p) lines.push(`Bubby pooped ${p === 1 ? 'once' : p + ' times'}.`);
+  const trips = evs.filter(e => e.type === 'home' && Rules.DESTS[e.dest]);
+  if (trips.length) {
+    const names = [...new Set(trips.map(e => Rules.DESTS[e.dest].name))];
+    lines.push(`Bubby went travelling${trips.length > 1 ? ` ${trips.length} times` : ''}: ${names.join(', ')}.`);
+  }
   if (n('sick')) lines.push('Bubby got sick.');
   if (n('wake')) lines.push(n('wake') > 1 ? `Bubby slept ${n('wake')} nights.` : 'Bubby had a good night’s sleep.');
   else if (n('sleep')) lines.push('Bubby went to sleep.');
@@ -355,6 +362,7 @@ function renderStatus() {
   $('#stMist').textContent = S.mistakes;
   let msg, ok = false;
   if (S.stage === 'seed') { msg = 'The seed is about to sprout.'; ok = true; }
+  else if (S.trip) msg = `Bubby is ${Rules.tripInfo(S).act.doing}. Back soon!`;
   else if (S.call) msg = Rules.CALL_TEXT[S.call.reason];
   else if (S.sick) msg = `Bubby is sick. ${S.doses} dose${S.doses > 1 ? 's' : ''} of medicine needed.`;
   else if (S.poops.length) msg = 'There is poop to clean up.';
@@ -395,6 +403,9 @@ function renderUI() {
   $('#mHunger').parentElement.classList.toggle('low', low(hearts($('#mHunger'), S.stage === 'seed' ? 4 : S.hunger, 'Hunger')));
   $('#mHappy').parentElement.classList.toggle('low', low(hearts($('#mHappy'), S.stage === 'seed' ? 4 : S.happy, 'Happy')));
   $('#photoSub').textContent = $('#sub').textContent;
+  const ti = Rules.tripInfo(S), tag = $('#tripTag');
+  tag.hidden = !ti || !!S.ended;
+  if (ti) { tag.innerHTML = `<b>${ti.at}</b>`; tag.title = `Bubby is ${ti.act.doing}`; }
   renderStatus();
   $('#mDisc').style.width = S.discipline + '%'; $('#mDiscN').textContent = S.discipline + '%';
   const hm = Rules.healthyMax(S.stage);
@@ -410,8 +421,8 @@ function renderUI() {
     smart.dataset.tone = need.tone; smart.dataset.do = need.act || '';
     smart.setAttribute('aria-disabled', String(!need.act));
     $('#smartLabel').textContent = need.label;
-    $('#smartHint').textContent = need.act ? (need.happy ? 'All hearts full. Fancy a game?' : 'Press Enter') : (S.call ? 'Check its hearts. Is it acting out?' : 'Nothing to do right now');
-    drawIcon($('#smartIcon'), SMART_ICON[need.act] || (S.call ? 'scold' : (S.asleep ? 'lights' : 'catch')));
+    $('#smartHint').textContent = need.act ? (need.happy ? 'All hearts full. Fancy a game?' : 'Press Enter') : (S.call ? 'Check its hearts. Is it acting out?' : S.trip ? 'Back in a few minutes' : 'Nothing to do right now');
+    drawIcon($('#smartIcon'), SMART_ICON[need.act] || (S.call ? 'scold' : (S.asleep ? 'lights' : S.trip ? 'status' : 'catch')));
   }
   // Dots on the action buttons that would help right now
   const needs = { feed: S.hunger <= 1, clean: S.poops.length > 0, med: S.sick, lights: (S.asleep && S.lights) || (!S.asleep && !S.lights), play: S.happy <= 1 && !S.sick };

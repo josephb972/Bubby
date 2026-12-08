@@ -74,6 +74,24 @@ try {
   // 4. Background worker still catches up and acts with the popup closed
   const after = await sw.evaluate(() => self.bubby.skip(6));
   check(after && after.stage !== 'seed', `background catch-up after 6 hours (stage: ${after && after.stage})`);
+  // 5. A trip: label on screen, toolbar badge, care blocked, scene draws, Bubby comes home
+  await sw.evaluate(async () => {
+    const S = await self.bubby.state();
+    Object.assign(S, { stage: 'adult', variant: 'radiant', hunger: 4, happy: 3, asleep: false, lights: true, call: null, lastT: Date.now(), trip: { dest: 'beach', act: 'swim', t: 0, dur: 5, n: 99 } });
+    await chrome.storage.local.set({ bubby: S });
+  });
+  const trip = await ctx.newPage();
+  listen(trip, 'trip');
+  await trip.setViewportSize({ width: 468, height: 600 });
+  await trip.goto(base + 'popup/popup.html');
+  await trip.waitForSelector('#tripTag:not([hidden])', { timeout: 3000 }).catch(() => {});
+  check((await trip.textContent('#tripTag')).includes('beach'), `trip label on screen ("${await trip.textContent('#tripTag')}")`);
+  await trip.locator('[data-act="feed"]:visible').first().click();
+  check((await trip.textContent('#toast')).includes('away'), 'care is blocked while Bubby is away');
+  await trip.waitForSelector('#tripTag', { state: 'hidden', timeout: 9000 }).catch(() => {});
+  check(await trip.isHidden('#tripTag'), 'Bubby comes home and the label goes away');
+  await trip.close();
+
   check(errors.length === 0, `no console errors${errors.length ? '\n      ' + errors.join('\n      ') : ''}`);
 } catch (e) {
   console.error(e); failed++;

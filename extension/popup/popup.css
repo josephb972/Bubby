@@ -82,6 +82,13 @@ kbd { font: 600 10px/1 var(--font-pixel); border: 1.5px solid currentColor; bord
   pointer-events: none;
 }
 .toast.show { animation: pop .18s ease-out; }
+.trip-tag {
+  position: absolute; left: 50%; top: 6px; transform: translateX(-50%); max-width: 94%; width: max-content; z-index: 3;
+  font: 400 12px/1.2 var(--font-pixel); color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(255, 251, 238, .92); border: 2px solid var(--ink); border-radius: 8px; padding: 2px 8px;
+  pointer-events: none;
+}
+.trip-tag b { font-weight: 600; }
 @keyframes pop { from { transform: translateX(-50%) scale(.85); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 
 /* Overlays inside the screen */
@@ -276,6 +283,7 @@ fieldset:disabled { opacity: .55; }
 .app.toy .g-btn:active { transform: translateY(.5cqw); box-shadow: 0 .1cqw 0 var(--ink); }
 .app.toy .g-btn svg { width: 50%; height: 50%; }
 .app.toy .g-score { background: rgba(255, 251, 238, .94); padding: .6cqw 1.6cqw; border: .45cqw solid var(--ink); border-radius: 1cqw; font-size: 3.1cqw; }
+.app.toy .trip-tag { top: 2cqw; font-size: 2.7cqw; border-width: .45cqw; border-radius: 1.2cqw; padding: .5cqw 1.6cqw; }
 .app.toy .toast { top: 2.4cqw; max-width: 88%; font-size: 2.9cqw; border-width: .45cqw; border-radius: 1.2cqw; padding: .8cqw 1.8cqw; box-shadow: none; }
 .app.toy .ov.pause { font-size: 4.6cqw; letter-spacing: .4cqw; background: rgba(30, 34, 52, .55); }
 .app.toy .ov.pause small { font-size: 2.6cqw; letter-spacing: 0; margin-top: 1cqw; }

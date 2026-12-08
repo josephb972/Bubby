@@ -1,7 +1,7 @@
 // Bubby's background worker.
 // Wakes once a minute, brings Bubby up to date, updates the toolbar icon and badge, and sends a
 // notification when Bubby really needs you. While the popup is open, the popup runs the game instead.
-import { advance, doAction, pace, needKey, stageName } from './core/rules.js';
+import { advance, doAction, pace, needKey, stageName, tripInfo } from './core/rules.js';
 import { loadState, saveState, updateAction } from './core/store.js';
 import * as store from './core/store.js';
 
@@ -9,6 +9,7 @@ const ALARM = 'bubby-tick';
 const NOTE = 'bubby-need';
 const DAILY_LIMIT = 6;            // need notifications per day
 const MIN_GAP = 40 * 60 * 1000;   // between two need notifications
+const TRIP_DAILY = 4;             // trip notifications per day
 let popupPort = null;
 
 // Run state changes one at a time so two wake-ups never overwrite each other.
@@ -52,8 +53,7 @@ const NEED_COPY = {
 function dayKey(ms) { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
 
 async function show(id, { title, message, buttons = [] }, S, silent) {
-  S.notif.actions = buttons.map(b => b[0]);
-  S.notif.actionsFor = id;
+  S.notif.map = { ...(S.notif.map || {}), [id]: buttons.map(b => b[0]) };
   await chrome.notifications.create(id, {
     type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon-128.png'),
     title, message, priority: 1, silent: !!silent || S.cfg.sound === false,
@@ -72,6 +72,19 @@ async function maybeNotify(S) {
   if (end) { await show('bubby-life', { title: end.text, message: `A new seed is waiting for you. Generation ${S.gen + 1} starts when you plant it.`, buttons: [['open', 'Open Bubby']] }, S); return; }
   const grew = newEvents.filter(e => e.type === 'evolve').pop();
   if (grew) await show('bubby-life', { title: grew.text, message: `Come and see Bubby the ${stageName(S)}.`, buttons: [['open', 'Open Bubby']] }, S);
+
+  // Trips: one "Bubby is in…" note when it leaves (skipped if it was already home again by the time we looked).
+  // Departure notes are quiet and limited per day. The note goes away when Bubby comes back.
+  const left = newEvents.filter(e => e.type === 'trip').pop();
+  const info = tripInfo(S);
+  if (left && info && S.trip.n === left.n && !S.asleep) {
+    const today = dayKey(now);
+    if (S.notif.tripDay !== today) { S.notif.tripDay = today; S.notif.tripCount = 0; }
+    if (S.notif.tripCount < TRIP_DAILY) {
+      S.notif.tripCount++;
+      await show('bubby-trip', { title: `Bubby is ${info.at[0].toLowerCase() + info.at.slice(1)}`, message: `It is ${info.act.doing}. Back in a few minutes.`, buttons: [['open', 'Peek at Bubby']] }, S, true);
+    }
+  } else if (!info && newEvents.some(e => e.type === 'home')) chrome.notifications.clear('bubby-trip');
 
   // Needs: one notification per new need, with a daily limit, a minimum gap, and quiet hours while Bubby sleeps.
   const key = needKey(S);
@@ -117,7 +130,7 @@ chrome.notifications.onClicked.addListener(id => { chrome.notifications.clear(id
 chrome.notifications.onButtonClicked.addListener((id, index) => serial(async () => {
   chrome.notifications.clear(id);
   const S = await loadState();
-  const action = S.notif.actionsFor === id ? (S.notif.actions || [])[index] : 'open';
+  const action = ((S.notif.map || {})[id] || [])[index] || 'open';
   if (!action || action === 'open') { await openBubby(); return; }
   await quickAction(action);
 }));

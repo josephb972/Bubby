@@ -46,6 +46,7 @@ A welcome tab opens and the seed starts sprouting. Keep the folder where it is: 
 | Pink **!** | There's poop to clean up |
 | Purple **+** | Bubby is sick and needs medicine |
 | Blue **z** | Bubby is asleep |
+| Blue **GO** | Bubby is away on a trip (see below) |
 | Grey **II** | Paused |
 | **?** | Bubby's life is over and a new seed is waiting |
 
@@ -104,7 +105,25 @@ Bubby grows from **Seed → Bulb → Bud → Blossom → Elder**. How it turns o
 Care mistakes come from leaving a call unanswered too long (about 2½ hours in Classic, about 3¾ hours in Chill) or
 leaving Bubby sick too long. Discipline comes from scolding **tantrums**: when Bubby calls but both hearts look fine,
 it's acting out, so press **Scold**. Scolding a well-behaved Bubby only upsets it. Meals before snacks (too many sweets
-cause a toothache), and clean poop quickly or Bubby gets sick.
+cause a toothache), and clean poop quickly or Bubby gets sick. Sickness is meant to be rare: it takes poop left for
+many hours (or real neglect), and a clean, happy Bubby recovers from a one-off slip on its own.
+
+### Trips
+
+A Bud or older Bubby that is healthy, fed and happy sometimes heads off for **3–7 minutes** (about a minute in Quick),
+roughly 2–4 times a day. Where it goes is random:
+
+| Destination | Activities | On return |
+|---|---|---|
+| Mountains | skiing, cocoa at the lodge | +1 happy, burns weight |
+| Beach | swimming, tanning | +1 happy |
+| Forest | hammock, listening to birds | +1 happy, calms a building illness |
+| Faraway city | Paris art museum, Kyoto tea ceremony, Rio samba, Rome fountain | +1 happy, +10 discipline |
+
+While away, Bubby's screen shows the destination with a label ("At the beach"), the toolbar badge says **GO**, you get
+one quiet notification ("Bubby is at the beach"), and care buttons say Bubby is away. Needs drain slowly and nothing
+gets dirty or sick. Bubby always comes home before bedtime. Neglected or sick Bubbies stay home. Trips are the reward
+for good care. Pure logic is in `core/rules.js` (`DESTS`); the pictures are in `popup/trips.js`.
 
 ---
 

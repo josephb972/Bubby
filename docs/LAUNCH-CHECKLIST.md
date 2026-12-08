@@ -22,6 +22,12 @@ Tick items as they are done (`[x]`). Owner: **Claude** = can be done in a coding
 - [ ] **High-resolution screens (You).** Checked: at 2× the toy pod artwork looks soft. `toy.webp` is 646×828 but
       shown at 468×600, so 2× screens need at least **936×1200** (1404×1800 also covers 3×). There's no larger copy
       in the repo. Send the original, or a re-export at that size, to swap in.
+- [x] **Less sickness.** Poop turns dangerous after 18 (not 12) grace units and needs 120 (not 45) of them; a clean,
+      happy Bubby recovers on its own; neglect sickness takes 45 (not 30); sweets cause a toothache 35% (not 60%) of
+      the time. Chill: no sickness for anyone who checks in twice a day. Classic: about 1.5 per life at 3 check-ins a day.
+- [x] **Trips.** Bubby randomly visits mountains, beach, forest or a city for a few minutes, with a destination
+      scene, on-screen label, GO badge and a notification (`tools/trip-check.mjs`, README "Trips").
+- [ ] Store screenshots predate trips; consider adding a trip screenshot (`node tools/store-images.mjs`). (You)
 - [x] `node tools/sim-check.mjs` and the end-to-end checks (`node tools/check-extension.mjs`) pass after the fixes.
 
 ## 2. Testing (You)

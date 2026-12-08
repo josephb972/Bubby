@@ -1,6 +1,7 @@
 // Draws Bubby's garden on the 100×75 pixel screen (ported from the original game).
 import { SW, SH, GROUND, E, R, P, petSprite, HEADTOP, art, restingMood } from '../art/sprites.js';
 import { pace } from '../core/rules.js';
+import { drawTrip } from './trips.js';
 
 function sparkles(sx, cx, cy, t, r = 16) {
   for (let i = 0; i < 6; i++) {
@@ -28,6 +29,7 @@ export function catchY(S) { return GROUND - 46 + HEADTOP[S.stage] + 3; }
 export function drawScene(sx, S, A, G, PET, time) {
   const { BG, POOP, ICONS, BANG, SKULL, PUFF, BUBBLE, ZED, SEEDI, GOLDSEED, PEBBLE, STARS, SLOTS } = art();
   const blit = (img, x, y) => sx.drawImage(img, Math.round(x), Math.round(y));
+  if (!S.ended && drawTrip(sx, S, time)) return; // Bubby is away: show where
   sx.clearRect(0, 0, SW, SH);
   sx.drawImage(BG, 0, 0);
 

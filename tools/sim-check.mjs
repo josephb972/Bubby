@@ -34,7 +34,7 @@ function life(paceId, player, { days = 20, seed } = {}) {
     }
   }
   const days_ = ((S.ended ? S.ended.age : S.age) / 86400).toFixed(1);
-  return { pace: paceId, ended: S.ended ? S.ended.kind : 'alive', days: days_, form: S.variant || S.stage, mistakes: S.mistakes, sick: S.stats.sick, needAlerts: calls, checks, games, discipline: S.discipline };
+  return { pace: paceId, ended: S.ended ? S.ended.kind : 'alive', days: days_, form: S.variant || S.stage, mistakes: S.mistakes, sick: S.stats.sick, needAlerts: calls, trips: S.stats.trips, checks, games, discipline: S.discipline };
 }
 
 const awake = d => d.getHours() >= 8 && d.getHours() <= 22;
@@ -52,6 +52,6 @@ for (const p of ['classic', 'chill']) for (const [name, fn] of Object.entries(pl
   const avg = k => (pick(k).reduce((a, b) => a + +b, 0) / runs.length).toFixed(1);
   const forms = pick('form').reduce((m, f) => (m[f] = (m[f] || 0) + 1, m), {});
   const ends = pick('ended').reduce((m, f) => (m[f] = (m[f] || 0) + 1, m), {});
-  rows.push({ pace: p, player: name, 'life days': avg('days'), ends: JSON.stringify(ends), forms: JSON.stringify(forms), mistakes: avg('mistakes'), discipline: avg('discipline'), 'sick times': avg('sick'), 'alerts/day': (avg('needAlerts') / Math.max(1, avg('days'))).toFixed(1) });
+  rows.push({ pace: p, player: name, 'life days': avg('days'), ends: JSON.stringify(ends), forms: JSON.stringify(forms), mistakes: avg('mistakes'), discipline: avg('discipline'), 'sick times': avg('sick'), 'alerts/day': (avg('needAlerts') / Math.max(1, avg('days'))).toFixed(1), 'trips/day': (avg('trips') / Math.max(1, avg('days'))).toFixed(1) });
 }
 console.table(rows);
