@@ -14,6 +14,7 @@ Works for the Chrome Web Store and Edge Add-ons. Everything here is true of the 
 | Category | Lifestyle → Games (Lifestyle → Just for Fun also fits) |
 | Language | English |
 | Icon | `extension/icons/icon-128.png` |
+| Update image (1.5.0) | `store/whats-new.png` (1280×800): clothes and trips, from the real popup. Upload it as screenshot 1 or 2 |
 | Screenshots (refresh them for 1.1: `node tools/store-images.mjs`), in order | `store/screenshot-1.png` the toy pod with a dressed Bubby in a decorated garden · `-2` what Bubby needs · `-3` clothes and the Shop's Clothes section (1.3.0; Seed catch moved out, the store takes 5) · `-4` the six races and the Bubbydex · `-5` illness and medicine (all 1280×800; the store takes at most 5) |
 | Small promo tile | `store/promo-small.png` (440×280) |
 | Marquee (optional) | `store/promo-marquee.png` (1400×560) |
@@ -38,7 +39,7 @@ Collect them all
 • Name every Bubby when it hatches. It gets its own ID card with a photo that grows up with it, and every Bubby you raise keeps its card in your photo album.
 
 When Bubby gets sick
-• Four old illnesses from history, each with its own medicine named after the old remedy: Ague, Scurvy, the Dancing Plague and The Plague.
+• Illness is rare for a Bubby that is kept clean and fed. Four old illnesses from history, each with its own medicine named after the old remedy: Ague, Scurvy, the Dancing Plague and The Plague.
 • Garden Tea is always free: two cups cure Ague, and it soothes the other illnesses for a while. The right medicine for each one comes from the Shop.
 
 Earn points, spend them in the Shop
@@ -62,6 +63,9 @@ Calm, not naggy
 • Bubby sleeps during the bedtime you choose and stays quiet at night.
 • At most 6 care reminders a day, never two within 40 minutes, and you can turn them off.
 
+Trips
+• Now and then a happy, fed Bubby goes off on a short trip: skiing or cocoa in the mountains, swimming or tanning at the beach, a hammock in the forest, or sightseeing in Paris, Kyoto, Rio or Rome. The screen shows where it is, and it comes home a little happier.
+
 Four minigames
 • Seed catch: catch falling seeds for 20 seconds. Gold seeds are worth 3, pebbles cost 2.
 • Which way?: guess which way Bubby will look.
@@ -75,6 +79,21 @@ Private
 • No account, no ads, no tracking. Your pet is saved only in your browser, and Bubby sends nothing over the internet.
 
 Tip: pin Bubby to your toolbar (puzzle-piece icon → pin) so its face is always in view. Alt+Shift+B opens it from any tab.
+```
+
+## What's new (for the update, 1.5.0 on top of what is live)
+
+The Chrome Web Store has no separate release-notes box for the listing, so the new features are in the description above (Dress it up, Trips).
+If you want a short note to paste into the dashboard's "what changed" or into a post:
+
+```
+New in Bubby: clothes and trips!
+• Dress your Bubby: hats, glasses, scarves and shirts, in a size for every stage, drawn to fit every race.
+• Decorate its garden with lawns, an apple tree, a lantern and fireflies.
+• Trips: your Bubby now goes skiing, to the beach, the forest and faraway cities, and comes home happier.
+• Much less illness for a well-kept Bubby.
+• Plus six races, personalities, over 80 things Bubby does on its own, and two new minigames (Jump rope, Copy me).
+No new permissions. Your current Bubby carries over.
 ```
 
 ## Privacy practices

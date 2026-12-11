@@ -1,6 +1,6 @@
 // Store images from the real extension: screenshots of the actual popup, nothing redrawn.
 // Usage: node tools/store-images.mjs   (needs Playwright with Chromium) → store/
-//   screenshot-1..5.png 1280×800 · promo-small.png 440×280 · promo-marquee.png 1400×560
+//   whats-new.png (1.5.0 update image) · screenshot-1..5.png 1280×800 · promo-small.png 440×280 · promo-marquee.png 1400×560
 import { createRequire } from 'node:module';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
@@ -79,6 +79,13 @@ const img = {
   dex: await capture({ stage: 'adult', variant: 'radiant', race: 'starling', weight: 22, age: 5 * 86400, stageT: 3600 }, { el: '#viewShop', size: [468, 900], then: async p => { await p.keyboard.press('b'); await p.click('[data-tab="dex"]'); await p.addStyleTag({ content: '.shop-body{max-height:none!important;overflow:visible!important}' }); await p.waitForTimeout(400); } }),
   cabinet: await capture({ ...bud, race: 'mossback', sick: true, disease: 'itchymoss', doses: 2, sickT: 60, inv: { salve: 2, syrup: 1 } }, { then: p => p.keyboard.press('m') }),
 };
+// 1.5.0 "what's new" image: three dressed Bubbies (clothes, 1.3.0) on trips (1.5.0), all captured from the real popup
+const outfit = (equip, owned) => ({ owned: { ...owned, meadow: ['*'], pot: ['*'] }, equip: { head: null, face: null, neck: null, body: null, ...equip }, home: { ground: 'meadow', centre: 'pot', back: null, sky: null, floor: null }, news: {} });
+const adult = { stage: 'adult', variant: 'radiant', weight: 24, age: 5 * 86400, stageT: 3600, nextTrip: 1e9 };
+const trip = (dest, act) => ({ dest, act, t: 0, dur: 99999, n: 1 });
+img.newHome = await capture({ ...adult, race: 'leafling', seedRace: 'leafling', wardrobe: outfit({ head: 'wizard', neck: 'scarf' }, { wizard: ['L'], scarf: ['L'] }) });
+img.newBeach = await capture({ ...adult, race: 'puddle', seedRace: 'puddle', trip: trip('beach', 'tan'), wardrobe: outfit({ face: 'shades', neck: 'bowtie' }, { shades: ['L'], bowtie: ['L'] }) });
+img.newSki = await capture({ ...adult, race: 'emberling', seedRace: 'emberling', trip: trip('mountain', 'ski'), wardrobe: outfit({ head: 'beanie', neck: 'scarf' }, { beanie: ['L'], scarf: ['L'] }) });
 const page0 = await ctx.newPage();
 await page0.goto(base + 'welcome/welcome.html');
 // The logo: the egg (seed) with no background, cropped to its outline, 14 screen pixels per sprite pixel.
@@ -128,6 +135,13 @@ await render('screenshot-3.png', 1280, 800, `<div class="page"><h1>Dress it <em>
 await render('screenshot-4.png', 1280, 800, `<div class="page"><h1>Six kinds of Bubby to <em>collect</em></h1><p>A flower, a tortoise, a droplet, a mushroom, a flame, and one very rare star. Fill the Bubbydex.</p>
   <div class="row"><img class="pod" src="${img.star}"><img class="pod" style="height:600px;width:auto" src="${img.dex}"></div></div>`);
 await render('screenshot-5.png', 1280, 800, shot('Old illnesses, old <em>remedies</em>', 'Ague, Scurvy, the Dancing Plague and The Plague. Earn points, then buy the right medicine.', img.cabinet));
+const Z3 = 2.55, zoom3 = src => `<div class="zoom" style="width:${S.w * Z3 + 12}px;height:${S.h * Z3 + 12}px;background:url(${src}) -${S.x * Z3}px -${S.y * Z3}px/${468 * Z3}px ${600 * Z3}px no-repeat;background-origin:content-box"></div>`;
+const cap = t => `<div style="font:600 25px Fredoka,sans-serif;margin-top:16px;text-align:center">${t}</div>`;
+await render('whats-new.png', 1280, 800, `<div class="page"><h1>New: <em>clothes</em> and <em>trips</em></h1><p>Dress your Bubby in hats, glasses and scarves. Then watch it go off to the mountains, the beach and beyond.</p>
+  <div class="row" style="gap:26px;align-items:flex-start;margin-top:40px">
+  <div>${zoom3(img.newHome)}${cap('Wizard hat and scarf')}</div>
+  <div>${zoom3(img.newBeach)}${cap('Sunglasses at the beach')}</div>
+  <div>${zoom3(img.newSki)}${cap('Beanie on the slopes')}</div></div></div>`);
 const promo = (w, h, s, t, l) => `<div style="height:100%;display:flex;align-items:center;justify-content:center;gap:${w * .03}px">
   <img class="pix" src="${img.egg}" style="width:${s}px;height:auto"><div><h1 style="font-size:${t}px;text-align:left">Bub<em>by</em></h1>
   <p style="font-size:${l}px;text-align:left">A tiny pixel pet<br>for your toolbar</p></div></div>`;
