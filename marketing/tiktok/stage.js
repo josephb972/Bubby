@@ -1,7 +1,7 @@
 // TikTok stage: plays the real Bubby popup (toy pod look) in an iframe and directs it scene by scene.
 // Opened by tools/tiktok-videos.mjs as promo/stage.html?v=intro|funny inside a temporary copy of the extension.
 import { petSprite } from '../art/sprites.js';
-import { dayKey } from '../core/rules.js';
+import { dayKey, DESTS } from '../core/rules.js';
 
 const $ = s => document.querySelector(s);
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -457,8 +457,113 @@ async function personality() {
   };
 }
 
+/* ================= Video 4 (1.5.0): "My pet found out about travel" ================= */
+// Sparky the fire spirit goes everywhere. Every scene is the real trip screen; every toast is the game's own text.
+let tripN = 0;
+function leave(dest, act, who = 'Sparky') {
+  const S = B().S, a = DESTS[dest].acts.find(x => x.id === act);
+  tripN++;
+  S.evSeq++; S.events.push({ id: S.evSeq, t: Date.now(), type: 'trip', text: `${who} ${a.going}!`, dest, act, n: tripN });
+  S.trip = { dest, act, t: 0, dur: 99999, n: tripN };
+  S.nextTrip = 1e9;
+  flash(); cue('whoosh');
+}
+function backHome(dest, who = 'Sparky') {
+  const S = B().S;
+  S.trip = null; DESTS[dest].reward(S);
+  S.evSeq++; S.events.push({ id: S.evSeq, t: Date.now(), type: 'home', text: `${who} is back from ${DESTS[dest].name}. ${DESTS[dest].perk}`, dest });
+  flash(); cue('ding');
+}
+async function travel() {
+  await pod({ ...SPARKY, discipline: 20, hunger: 3, nextTrip: 1e9 }, b => { b.quiet(); b.PET.x = b.PET.tx = 42; });
+  cam('screen', 0);
+  return async () => {
+    cue('boom'); cue('music');
+    cap('top', 'My pet found out about <em>travel</em> ✈️');
+    await wait(1900);
+    cap('low', 'and now it’s <b>never home</b> 😭');
+    await wait(1800);
+
+    cap('low'); B().quiet();
+    leave('beach', 'swim');
+    cap('top', 'First stop: the <em>beach</em> 🏖️');
+    await wait(1500);
+    cap('low', 'Sparky is made of <em>FIRE</em> 🔥');
+    await wait(1400);
+    cap('low', '…and went <b>SWIMMING</b> 💀');
+    await wait(1900);
+
+    cap('low'); leave('beach', 'tan');
+    cap('top', 'Then it started <em>tanning</em> 😎');
+    await wait(1500);
+    cap('low', 'it IS the sun. it can’t burn');
+    await wait(1700);
+
+    cap('low'); leave('mountain', 'ski');
+    cap('top', 'Then it went <em>skiing</em> ⛷️');
+    await wait(1500);
+    cap('low', 'the mountain is… <b>melting</b> 🫠');
+    await wait(1800);
+
+    cap('low'); leave('forest', 'hammock');
+    cap('top', 'Forest. Hammock. <em>Relaxing</em> 🌿');
+    await wait(1500);
+    cap('low', 'a FIRE SPIRIT. in a FOREST. 🚒');
+    await wait(1800);
+
+    cap('low'); leave('city', 'samba');
+    cap('top', 'Then <em>Rio</em>. Carnival. 💃');
+    await wait(1500);
+    cap('low', 'it has more plans than <b>me</b>');
+    await wait(1800);
+
+    cap('low'); leave('city', 'museum');
+    cap('top', 'Now it’s “cultured” in <em>Paris</em> 🎨');
+    await wait(1500);
+    cap('low', 'I haven’t left my desk in <b>3 years</b>');
+    await wait(1900);
+
+    // Trying to care for it while it's away: the game's own message
+    cap('low'); cam('mid', 450);
+    cap('top', 'I tried to feed it 🍔');
+    await wait(550);
+    await tap('.hot[data-act="feed"]', { hold: 350 });
+    cam('screen', 400);
+    cue('boom');
+    cap('low', '“Back soon!” 🙄 I’m the <em>PARENT</em>');
+    await wait(2300);
+
+    // It comes home with a perk (+10 discipline from the city)
+    cap('low');
+    backHome('city');
+    cap('top', 'It came back <em>cultured</em> 🧐');
+    await wait(1700);
+    cap('low', '+10 discipline. Paris did what <b>I</b> couldn’t 💀');
+    await wait(2400);
+    B().play('hmph', .05); cue('boom');
+    cap('low', '(still <em>bratty</em> tho)');
+    await wait(1900);
+
+    // The update, in one card
+    cap('low');
+    cap('top', 'Bubby <em>travel update</em> 🧳');
+    await wait(1100);
+    card(`<h2>Bubby goes <em>travelling</em> ✈️</h2>
+      <div class="vs">
+        <div class="c new">⛰️ <b>Mountains</b><br>skiing, cocoa</div><div class="c new">🏖️ <b>Beach</b><br>swimming, tanning</div>
+        <div class="c new">🌲 <b>Forest</b><br>hammock, birdsong</div><div class="c new">🏙️ <b>Cities</b><br>Paris, Kyoto, Rio, Rome</div>
+      </div><div class="sep">+ way fewer sick days 🤒➡️😎</div>`);
+    await wait(250); reveal('.vs .c', 330);
+    await wait(2300);
+    card(); cap('top');
+    cap('top', 'Where will <em>yours</em> go? 👇');
+    cap('low', 'Free on Chrome · <b>link in bio</b> 🔗');
+    await wait(2600);
+  };
+}
+
 const V = new URLSearchParams(location.search).get('v') || 'intro';
-const run = await (V === 'funny' ? funny() : V === 'personality' ? personality() : intro());
+const run = await (V === 'funny' ? funny() : V === 'personality' ? personality() : V === 'travel' ? travel() : intro());
 await document.fonts.ready;
 window.__ready = true;
 window.__go = async () => {

@@ -4,7 +4,7 @@ Both videos are recorded from the **real extension** (toy pod look, live game, r
 Rebuild them after any visible change:
 
 ```bash
-node tools/tiktok-videos.mjs personality   # or: intro | funny (no argument: all three)
+node tools/tiktok-videos.mjs travel   # or: intro | funny | personality (no argument: all four)
 ```
 
 Videos 1 and 2 were scripted and recorded on extension 1.0. Their `.mp4` files are on the branch they were made on
@@ -101,6 +101,42 @@ their own personality, which TikTok rewards; answer some with a quick reply vide
 **Alternative hooks to A/B test** (change the first caption in `stage.js`, re-run `node tools/tiktok-videos.mjs personality`):
 "POV: your pet finally has a personality and it's THIS 😭" · "Rating my pet's personality: 2/10 💅" ·
 "I didn't raise a pet, I raised a DIVA 💅"
+
+## Video 4: "My pet found out about travel" (1.5.0, funny, 40 s): `out/bubby-tiktok-4-travel.mp4`
+
+**Job:** announce trips (1.5.0) as a roast of Sparky the fire spirit (the Bratty Diva from video 3), who now goes everywhere and has a
+better social life than you. Every scene is the real trip screen and every toast is the game's own text, including the real
+"Bubby is away in a faraway city. Back soon!" when you try to feed it. Ends on the same garden it starts on, so it loops. The end card
+also sells the second 1.5.0 change (far fewer sick days).
+
+| Time | On screen (real popup) | Caption |
+|---|---|---|
+| 0.0 | Sparky in the garden | **My pet found out about travel ✈️** · and now it's never home 😭 |
+| 3.7 | Beach, swimming (the game's "went for a swim" toast) | First stop: the beach 🏖️ · Sparky is made of **FIRE** 🔥 · …and went **SWIMMING** 💀 |
+| 8.3 | Beach, tanning in sunglasses | Then it started tanning 😎 · it IS the sun. it can't burn |
+| 11.5 | Mountains, skiing | Then it went skiing ⛷️ · the mountain is… melting 🫠 |
+| 14.8 | Forest, hammock | Forest. Hammock. Relaxing 🌿 · a FIRE SPIRIT. in a FOREST. 🚒 |
+| 18.1 | Rio, samba | Then Rio. Carnival. 💃 · it has more plans than me |
+| 21.4 | Paris, art museum | Now it's "cultured" in Paris 🎨 · I haven't left my desk in 3 years |
+| 24.9 | Taps FEED: the real "Bubby is away… Back soon!" | I tried to feed it 🍔 · "Back soon!" 🙄 I'm the PARENT |
+| 28.5 | Back home: "So cultured! +1 happy, better manners" (+10 discipline is real) | It came back cultured 🧐 · +10 discipline. Paris did what I couldn't 💀 · (still bratty tho) |
+| 33.4 | Card: four destinations and their activities | Bubby travel update 🧳 · + way fewer sick days 🤒➡️😎 |
+| 37.5 | Garden again (loops) | Where will yours go? 👇 · Free on Chrome · link in bio 🔗 |
+
+**Post caption:**
+> My browser pet found out about travel ✈️ In one afternoon my fire spirit went swimming, tanned, skied (the mountain is fine,
+> mostly), hung in a hammock, danced in Rio and got "cultured" in Paris. I wasn't invited. New update: Bubby takes random trips
+> (mountains, beach, forest, cities) and gets sick way less. Free Chrome extension, link in bio. Where would yours go? 👇
+
+**Hashtags:** `#virtualpet #tamagotchi #pixelart #cozygames #travel #chromeextension #indiegame #relatable #petsoftiktok #fyp`
+
+**First comment (pin it):** "Which one would YOUR Bubby pick: beach, mountains, forest or Paris? 👇 (mine is a fire spirit, it picked the beach, why)"
+
+**Alternative hooks to A/B test** (first caption in `stage.js`, re-run `node tools/tiktok-videos.mjs travel`):
+"My pet has a better social life than me 😭" · "POV: your pet goes on vacation without you 🧳" · "Sparky filed for a vacation. I never approved it."
+
+**Before posting:** the CTA says "Free on Chrome · link in bio". Until the store listing is live, use the "Launching on Chrome soon" variant.
+The Android APK is a test build, so the video doesn't mention it. 1.5.0 has not been submitted to the stores.
 
 ## Posting playbook
 

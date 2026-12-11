@@ -1,5 +1,5 @@
 // TikTok videos from the real extension: the actual toy pod popup, played and recorded in Chromium.
-// Usage: node tools/tiktok-videos.mjs [intro|funny|personality]   (needs Playwright with Chromium, and ffmpeg)
+// Usage: node tools/tiktok-videos.mjs [intro|funny|personality|travel]   (needs Playwright with Chromium, and ffmpeg)
 //   → marketing/tiktok/out/bubby-tiktok-1-intro.mp4, -2-funny.mp4, -3-personality.mp4 (+ a cover .jpg each)
 // The extension folder is not changed: a temporary copy gets a recording hook (marketing/tiktok/tap.js)
 // and the stage page (marketing/tiktok/stage.*). Sound = Bubby's own beeps (recorded) + synthesized music and effects.
@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(repo, 'marketing', 'tiktok'), out = join(src, 'out');
-const VIDEOS = { intro: 'bubby-tiktok-1-intro', funny: 'bubby-tiktok-2-funny', personality: 'bubby-tiktok-3-personality' };
+const VIDEOS = { intro: 'bubby-tiktok-1-intro', funny: 'bubby-tiktok-2-funny', personality: 'bubby-tiktok-3-personality', travel: 'bubby-tiktok-4-travel' };
 const want = process.argv[2] ? [process.argv[2]] : Object.keys(VIDEOS);
 await mkdir(out, { recursive: true });
 
@@ -100,7 +100,7 @@ for (const v of want) {
     '-vf', `fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high',
     '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100',
     '-shortest', '-movflags', '+faststart', mp4]);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', v === 'intro' ? '0.6' : v === 'personality' ? '1.2' : '0.5', '-i', mp4, '-frames:v', '1', '-q:v', '2', join(out, name + '-cover.jpg')]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', v === 'intro' ? '0.6' : v === 'personality' ? '1.2' : v === 'travel' ? '3.2' : '0.5', '-i', mp4, '-frames:v', '1', '-q:v', '2', join(out, name + '-cover.jpg')]);
   console.log('marketing/tiktok/out/' + name + '.mp4');
 }
 await ctx.close();
@@ -130,7 +130,7 @@ function mixAudio(v, cues, len) {
   }
 
   // Music bed (original): I–V–vi–IV arpeggios, bass, light drums
-  const M = v === 'funny' ? { bpm: 136, key: 5 } : v === 'personality' ? { bpm: 128, key: 2 } : { bpm: 122, key: 0 };
+  const M = v === 'funny' ? { bpm: 136, key: 5 } : v === 'personality' ? { bpm: 128, key: 2 } : v === 'travel' ? { bpm: 132, key: 7 } : { bpm: 122, key: 0 };
   const mStart = (cues.find(c => c.k === 'music') || { t: 0 }).t;
   const beat = 60 / M.bpm, s16 = beat / 4;
   const chords = [[0, 4, 7, 12], [-1, 2, 7, 11], [-3, 0, 4, 9], [-3, 0, 5, 9]], roots = [0, 7, 9, 5];
